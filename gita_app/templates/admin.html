@@ -80,15 +80,15 @@
                     <div class="d-flex flex-wrap flex-md-nowrap gap-2 mb-2">
                         <ul id="menuTabs" class="nav nav-pills">
                             <li class="nav-item">
-                                <button class="btn btn-sm btn-outline-primary active" data-bs-toggle="pill" data-bs-target="#shloka-pane">Shloka</button>
+                                <button id="a-shloka" class="btn btn-sm btn-outline-primary active" data-bs-toggle="pill" data-bs-target="#shloka-pane">Shloka</button>
 <!--                              <a id="a-shloka" class="active" data-bs-toggle="pill" href="#shloka-pane" role="button">Shloka</a>-->
                             </li>
                             <li class="nav-item px-2">
-                                <button class="btn btn-sm btn-outline-secondary " data-bs-toggle="pill" data-bs-target="#anvayam-pane">Anvayam</button>
+                                <button id="a-anvayam" class="btn btn-sm btn-outline-secondary " data-bs-toggle="pill" data-bs-target="#anvayam-pane">Anvayam</button>
 <!--                              <a id="a-anvayam" class="" data-bs-toggle="pill" href="#anvayam-pane" role="button">Anvayam</a>-->
                             </li>
                             <li class="nav-item">
-                                <button class="btn btn-sm btn-outline-success" data-bs-toggle="pill" data-bs-target="#acharya-pane">Acharya</button>
+                                <button id="a-acharya" class="btn btn-sm btn-outline-success" data-bs-toggle="pill" data-bs-target="#acharya-pane">Acharya</button>
 <!--                              <a id="a-acharya" class="" data-bs-toggle="pill" href="#acharya-pane" role="button">Acharya</a>-->
                             </li>
                         </ul>
@@ -562,8 +562,8 @@
     let currentMeaningLanguage = null;
     let flattenedVerseList = [];
     let flattenedChapterList = [];
-    const langKeys = {'English': 'en', 'Tamil': 'ta', 'Sanskrit': 'sa'};
-    const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit'};
+    const langKeys = {'English': 'en', 'Tamil': 'ta', 'Sanskrit': 'sa', 'Telugu': 'te', 'Hindi' : 'hi'};
+    const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit', 'te': 'Telugu', 'hi': 'Hindi'};
     let quizData = [];
     let glossaryData = [];
     let faqData = [];
@@ -1127,11 +1127,13 @@
         }
 
         if (currentMeaningLanguage){
+            console.log(currentMeaningLanguage)
              document.getElementById("anvayam-th").innerText = 'Translation (' + currentMeaningLanguage + ')'
         } else {
+            console.log(currentMeaningLanguage)
             document.getElementById("anvayam-th").innerText = 'Translation (en)'
         }
-
+        const langCode = currentMeaningLanguage;
         if (arrayData.length === 0) {
             const enArrayData = loadedMeaningLanguages.meaning.en.anvayam
             enArrayData.forEach(item => {
@@ -1144,7 +1146,7 @@
             arrayData.forEach(item => {
                 // Guard against string items or empty objects inside the array
                 const saText = item && typeof item === 'object' ? (item.sa || '') : '';
-                const enText = item && typeof item === 'object' ? (item.en || '') : '';
+                const enText = item && typeof item === 'object' ? (item[langCode] || item.en || item.currentMeaningLanguage || '') : '';
                 tbody.appendChild(buildAnvayamRowMarkup(saText, enText));
             });
         }
@@ -1328,7 +1330,7 @@
             if (sa || en) {
                 outList.push({
                     'sa': sa,
-                    'en': en
+                    [currentMeaningLanguage]: en
                 });
             }
         });
@@ -1442,7 +1444,6 @@
     function loadCommentaryAcharya(cNum,vNum) {
         const url = `/api/acharya?chapter=${cNum}&verse=${vNum}`;
         fetch(url).then(res => res.json()).then(data => {
-            console.log(data)
             document.querySelectorAll('.acharya-admin-div').forEach(item => item.textContent = "");
             // data format: { "en": "content", "sa": "content" } or empty {}
 
@@ -2407,9 +2408,10 @@
                 table.className = 'table responsive-card-table'; // Optional: add Bootstrap table class if needed
                 const tbody = document.createElement('tbody');
 
+                const langCode = currentMeaningLanguage
                 dataArray.forEach(item => {
                     const saText = item && typeof item === 'object' ? (item.sa || '') : '';
-                    const enText = item && typeof item === 'object' ? (item.en || '') : '';
+                    const enText = item && typeof item === 'object' ? (item[langCode] || item.en || '') : '';
                     const tr = buildAnvayamRowMarkup(saText, enText)
                     tbody.appendChild(tr);
                 });

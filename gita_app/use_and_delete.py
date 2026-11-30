@@ -1,11 +1,13 @@
 # Helper File to Inject the YouTube link
 import os, csv, ast, json, requests
+
+from spacy.lang import sa
 from sqlalchemy import create_engine, text, Table, MetaData, func
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
 from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
 from testing import batch_translate_mymemory
-from translate import batch_translate_list_azure
+from translate import batch_translate_list_azure, dynamic_sanskrit_transliterate
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -119,40 +121,59 @@ def download_public_json(file_id):
         raise Exception(f"Failed to download file. Status code: {response.status_code}")
 
 def some_function():
-    # record = db.query(Verse).where(Verse.chapter_number==5).all()[0]
+    # record = db.query(Verse).where(Verse.chapter_number == 4, Verse.verse_number == 3).scalar()
     # db_data = {
     #     k: v for k, v in record.__dict__.items() if not k.startswith('_')
     # }
     # print(db_data)
-    cache_file = os.path.join(BASE_DIR, "json using codes", "acharya_translations_cache.json")
-    with open(cache_file, 'r', encoding='utf-8') as f:
-        local_cache = json.load(f)
-    new_dict = {}
-    for key1, val1 in local_cache.items():
-        for key2, val2 in val1.items():
-            new_dict.update({f'{key1}_{key2}': val2})
-    output_file = os.path.join(BASE_DIR, "json using codes", "acharya_translations_cache_new.json")
-    with open(output_file, 'w', encoding='utf-8') as f:
-        json.dump(new_dict, f, ensure_ascii=False, indent=4)
+    # data = [item.get('sa') for item in db_data.get('meaning').get('en').get('anvayam')]
+
+    existing_records = db.query(Verse).all()
+    existing_records_map = {record.id: record for record in existing_records}
+
+    lang_code = 'hi'
+    gita_sa_path = os.path.join(BASE_DIR, "json using codes", f'gita_{lang_code}_complete_gemini.json')
+    with open(gita_sa_path, "r", encoding="utf-8") as f:
+        gita_data = json.load(f)
+    updated_id = []
+    inserted_id = []
+    for item in gita_data:
+        item_id = item['id']
+        c_r = existing_records_map.get(item_id)
+        if c_r:
+            meaning = item['meaning']
+            words = item['words']
+            # for pair in words:
+            #     trans = dynamic_sanskrit_transliterate(pair['sa'], lang_code)
+            #     pair['sa'] = f'{trans} ({pair['sa']})'
+            if c_r.meaning.get(lang_code):
+                c_r.meaning[lang_code]['description'] = meaning
+                c_r.meaning[lang_code]['anvayam'] = words
+                updated_id.append(item_id)
+            else:
+                c_r.meaning[lang_code] = {'description': meaning, 'footnotes': {}, 'anvayam': words}
+                inserted_id.append(item_id)
+            flag_modified(c_r, 'meaning')
+    db.commit()
+    print(f'Updated {len(updated_id)} records: {updated_id}')
+    print(f'inserted {len(inserted_id)} records: {inserted_id}')
 
 if __name__ == '__main__':
-    some_function()
+    db_path = os.path.join(BASE_DIR, 'gita.db')
+    engine = create_engine(f"sqlite:///{db_path}", echo=False)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    metadata = MetaData()
+    Base = declarative_base()
+    Base.metadata.create_all(bind=engine)
 
-    # db_path = os.path.join(BASE_DIR, 'gita.db')
-    # engine = create_engine(f"sqlite:///{db_path}", echo=False)
-    # SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    # metadata = MetaData()
-    # Base = declarative_base()
-    # Base.metadata.create_all(bind=engine)
-    #
-    # with SessionLocal() as db:
-    #     try:
-    #
-    #         # db_operations()
-    #         # yt_inject_db()
-    #         # export_data()
-    #         # merge_data()
-    #     except Exception as e:
-    #         db.rollback()
-    #         print(f"Error occurred, rolling back: {e}")
-    #         raise e
+    with SessionLocal() as db:
+        try:
+            some_function()
+            # db_operations()
+            # yt_inject_db()
+            # export_data()
+            # merge_data()
+        except Exception as e:
+            db.rollback()
+            print(f"Error occurred, rolling back: {e}")
+            raise e

@@ -765,11 +765,12 @@
     function renderAnvayam(arrData) {
         const tbody = document.getElementById('anvayamTbody');
         tbody.innerHTML = '';
+        const langCode = currentMeaningLanguage;
         arrData.map(item => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td data-label="Word: ">${item.sa || ''}</td>
-                <td data-label="Meaning: ">${item.en || ''}</td>
+                <td data-label="Meaning: ">${item[langCode] || item.en || ''}</td>
             `;
             tbody.appendChild(tr);
         });
