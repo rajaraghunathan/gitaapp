@@ -4,7 +4,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 from dotenv import load_dotenv
 from database import db, mail, migrate
 from models import Chapter, Verse, Student, AcharyaComment
-from translate import translate_api_groq, dynamic_sanskrit_transliterate
+from translate import translate_api_groq, dynamic_sanskrit_transliterate, translate_api_gemini, remove_non_printable_from_object
 
 from auth import user, admin, routes
 
@@ -135,23 +135,37 @@ def get_acharya_translate_admin():
     data = request.get_json() or {}
     chapter_number = data.get('chapter_number')
     verse_number = data.get('verse_number')
-    target_lang = data.get('target_lang', 'some').strip()
+    target_lang = data.get('target_lang').strip()
+    acharya = data.get('acharya')
+    ai_route = data.get('aiRoute', 'googleapis')
     record = (db.session.query(AcharyaComment).filter(
         AcharyaComment.chapter_number == int(chapter_number),
         AcharyaComment.verse_number == int(verse_number)
     ).first())
-    acharya_dict = getattr(record, 'ramanuja')
-    commentary = acharya_dict.get('sa',acharya_dict.get('en','Source Language is not Existing'))
-    translated = translate_api_groq([commentary], target_lang)
-    if isinstance(translated, list):
+    acharya_dict = getattr(record, acharya)
+    if acharya_dict.get(target_lang):
         return jsonify({
             "success": True,
-            "translated_text": " ".join(translated)
+            "translated_text": acharya_dict.get(target_lang)
+        })
+    commentary = acharya_dict.get('sa')
+    if not commentary:
+        return jsonify({
+            "success": False,
+            "translated_text": 'Sanskrit Source is Not Available'
+        })
+    translated = translate_api_gemini([commentary], target_lang, ai_route)
+    translated = remove_non_printable_from_object(translated)
+    if isinstance(translated, list):
+        shloka = f'{chapter_number}-{verse_number}'
+        return jsonify({
+            "success": True,
+            "translated_text": f'<b>{shloka} Translated From Sanskrit: </b>\n{" ".join(translated)}'
         })
     else:
         return jsonify({
             "success": False,
-            "translated_text": f"Translation processing failed: {translated}"
+            "translated_text": f"Translation Error: {translated}"
         })
 
 with app.app_context():

@@ -717,3 +717,4 @@ def admin_update_ch_summary(record_id):
     chapter.summary[lang] = summary
     db.session.commit()
     return jsonify({"success": True}), 200
+

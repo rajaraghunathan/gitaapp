@@ -209,17 +209,25 @@
                                     <a class="collapsed btn btn-sm" data-bs-toggle="collapse" href="#madhava">Sri Madhva</a>
                                     <a class="collapsed btn btn-sm" data-bs-toggle="collapse" href="#desika">Sri Desika</a>
                                     <a class="collapsed btn btn-sm" data-bs-toggle="collapse" href="#siva">Sri Siva</a>
+                                      <div class="input-group mt-2">
+                                        <span class="input-group-text bg-info fw-bold">AI ROUTE</span>
+                                        <select id="ai-route" class="form-select">
+                                            <option value="googleapis">Googleapis</option>
+                                            <option value="openrouter">Openrouter</option>
+                                            <option value="groq">Groq</option>
+                                        </select>
+                                      </div>
                                   </div>
                                   <div class="card-body p-0">
                                       <div id="ramanuja" class="collapse show" data-bs-parent="#acharya">
                                           <div class="card">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between" >
-                                                <button type="submit" form="ramanuja-form" class="btn btn-sm btn-primary fw-bold">Update Ramanuja Commentaries</button>
-                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('ramanuja')">+ Add Language</button>
+                                                <button type="submit" form="ramanuja-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('ramanuja')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white">
                                                 <form id="ramanuja-form" onsubmit="commitAcharyaForm(event, 'ramanuja')">
-                                                    <h6 class="mb-3 border-bottom pb-2">Author Field Context: <span class="text-primary fw-bold">Ramanuja</span></h6>
+                                                    <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Ramanuja</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
                                             </div>
@@ -228,12 +236,12 @@
                                       <div id="sankara" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="sankara-form" class="btn btn-sm btn-primary fw-bold">Update Sankara Commentaries</button>
-                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('sankara')">+ Add Language</button>
+                                                <button type="submit" form="sankara-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('sankara')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
                                                 <form id="sankara-form" onsubmit="commitAcharyaForm(event, 'sankara')">
-                                                    <h6 class="mb-3 border-bottom pb-2">Author Field Context: <span class="text-primary fw-bold">Sankara</span></h6>
+                                                    <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Sankara</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
                                             </div>
@@ -242,12 +250,12 @@
                                       <div id="madhava" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="madhava-form" class="btn btn-sm btn-primary fw-bold">Update Madhava Commentaries</button>
-                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('madhava')">+ Add Language</button>
+                                                <button type="submit" form="madhava-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('madhava')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
                                                 <form id="madhava-form" onsubmit="commitAcharyaForm(event, 'madhava')">
-                                                    <h6 class="mb-3 border-bottom pb-2">Author Field Context: <span class="text-primary fw-bold">Madhava</span></h6>
+                                                    <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Madhva</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
                                             </div>
@@ -256,12 +264,12 @@
                                       <div id="desika" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="desika-form" class="btn btn-sm btn-primary fw-bold">Update Desika Commentaries</button>
-                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('desika')">+ Add Language</button>
+                                                <button type="submit" form="desika-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('desika')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
                                                 <form id="desika-form" onsubmit="commitAcharyaForm(event, 'desika')">
-                                                    <h6 class="mb-3 border-bottom pb-2">Author Field Context: <span class="text-primary fw-bold">Desika</span></h6>
+                                                    <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Desika</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
                                             </div>
@@ -270,12 +278,12 @@
                                       <div id="siva" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="siva-form" class="btn btn-sm btn-primary fw-bold">Update Siva Commentaries</button>
-                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('siva')">+ Add Language</button>
+                                                <button type="submit" form="siva-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('siva')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
                                                 <form id="siva-form" onsubmit="commitAcharyaForm(event, 'siva')">
-                                                    <h6 class="mb-3 border-bottom pb-2">Author Field Context: <span class="text-primary fw-bold">Siva</span></h6>
+                                                    <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Siva</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
                                             </div>
@@ -1127,10 +1135,8 @@
         }
 
         if (currentMeaningLanguage){
-            console.log(currentMeaningLanguage)
              document.getElementById("anvayam-th").innerText = 'Translation (' + currentMeaningLanguage + ')'
         } else {
-            console.log(currentMeaningLanguage)
             document.getElementById("anvayam-th").innerText = 'Translation (en)'
         }
         const langCode = currentMeaningLanguage;
@@ -1467,11 +1473,12 @@
         const div = document.createElement('div');
         div.className = `p-2 border-bottom bg-light target-${acharya}-item`;
         div.id = rowId;
-        const isDisabled = langCode === 'author' ? 'disabled' : '';
+        const isHidden = langCode === 'author' ? 'hidden' : 'text';
+        // const isDisabled = langCode === 'author' ? 'disabled' : '';
         div.innerHTML =
             `<div class="row g-1 align-items-center">
                 <div class="col-4">
-                    <input type="text" class="form-control form-control-sm fw-bold ${acharya}-key-input" placeholder="Language (e.g., en)" value="${langCode}" ${isDisabled} required>
+                    <input type="${isHidden}" class="form-control form-control-sm fw-bold ${acharya}-key-input" placeholder="Language (e.g., en)" value="${langCode}" required>
                 </div>
                 <div class="col-8 text-end">
                     ${langCode !== 'author' ?`
@@ -1481,7 +1488,7 @@
                 </div>
             </div>
             <!-- 1. The Input Area with form-control and an empty placeholder style -->
-            <div ${langCode !== 'author' ?`contenteditable="true"`: ''} class="form-control mt-2 ${acharya}-value-input acharya-admin-text-div"
+            <div ${langCode !== 'author' ?`contenteditable="true"`: 'hidden'} class="form-control mt-2 ${acharya}-value-input acharya-admin-text-div"
                placeholder="This field is required...">${contentText}</div>
             <!-- Error Message Display -->
             <div class="${acharya}-error-msg text-danger small mt-1 d-none">Please fill out this field.</div>
@@ -1491,30 +1498,78 @@
         } else {
             container.appendChild(div);
         }
-
+        // div.querySelector('input').focus();
     }
 
     async function addAcharyaFieldRow(acharya) {
         const editLanguage = document.getElementById("selected-meaning-language").innerText;
         const cleanCode = langKeys[editLanguage]
-        if (acharya !== "ramanuja") {
-            createAcharyaRowElement(acharya, cleanCode, '');
-            return;
+        let keyInputs = document.querySelectorAll(`.${acharya}-key-input`);
+        for (const input of keyInputs) {
+            if (input.value === cleanCode) {
+                showToast("Language Exists.", "warning");
+                input.focus();
+                return; // Properly stops execution here!
+            }
         }
+        // if (acharya !== "ramanuja") {
+        //     createAcharyaRowElement(acharya, cleanCode, '');
+        //     return;
+        // }
+
+        const modalEl = document.getElementById('domLoaderModal');
+        const loaderModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        let isModalShown = false;
+        modalEl.addEventListener('shown.bs.modal', () => { isModalShown = true; }, { once: true });
+        loaderModal.show();
+
         const payLoad = {
+            aiRoute: document.getElementById("ai-route").value,
             acharya: acharya,
             chapter_number: activeVerseChapterNum,
             verse_number: activeVerseNumber,
             target_lang: cleanCode
         }
+
+        // Helper to focus the newly created input AFTER the modal releases focus
+        const focusNewRow = () => {
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                const updatedInputs = document.querySelectorAll(`.${acharya}-key-input`);
+                for (const input of updatedInputs) {
+                    if (input.value === cleanCode) {
+                        input.focus();
+                        break;
+                    }
+                }
+            }, { once: true });
+        };
+
         fetch('/api/admin/acharya_translate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payLoad)
-        }).then(res=>res.json()).then(data => {
+        })
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        })
+        .then(data => {
             const translatedText = data.translated_text || "";
             createAcharyaRowElement(acharya, cleanCode, translatedText);
+            focusNewRow();
         })
+        .catch(err => {
+            console.error("Translation error:", err);
+            createAcharyaRowElement(acharya, cleanCode, 'Error loading translation. Please try again.');
+            focusNewRow();
+        })
+        .finally(() => {
+            if (isModalShown) {
+                loaderModal.hide();
+            } else {
+                modalEl.addEventListener('shown.bs.modal', () => loaderModal.hide(), { once: true });
+            }
+        });
     }
 
     function removeAcharyaFieldRow(elementId) {

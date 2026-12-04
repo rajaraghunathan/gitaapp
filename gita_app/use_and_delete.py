@@ -7,7 +7,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
 from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
 from testing import batch_translate_mymemory
-from translate import batch_translate_list_azure, dynamic_sanskrit_transliterate
+from translate import batch_translate_list_azure, dynamic_sanskrit_transliterate, translate_api_gemini, remove_non_printable_from_object
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -121,42 +121,41 @@ def download_public_json(file_id):
         raise Exception(f"Failed to download file. Status code: {response.status_code}")
 
 def some_function():
-    # record = db.query(Verse).where(Verse.chapter_number == 4, Verse.verse_number == 3).scalar()
-    # db_data = {
-    #     k: v for k, v in record.__dict__.items() if not k.startswith('_')
-    # }
-    # print(db_data)
-    # data = [item.get('sa') for item in db_data.get('meaning').get('en').get('anvayam')]
+   records = db.query(AcharyaComment).all()
+   records_map = {record.id: record for record in records}
+   acharya = 'desika'
+   json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_ta.json")
+   with open(json_file, "r", encoding="utf-8") as f:
+       json_data = json.load(f)
+   exist_ids =[]
+   update_ids = []
+   for item in json_data:
+       idx = item.get('id')
+       bhashyam = item.get('bhashyam_ta')
+       record = records_map.get(idx)
+       ch = record.chapter_number
+       ver = record.verse_number
+       acharya_col = getattr(record, acharya)
+       if acharya_col.get('ta'):
+           exist_ids.append({idx: f'{ch}-{ver}'})
+       else:
+           text_bhash = remove_non_printable_from_object(bhashyam)
+           acharya_col['ta'] = f'<b>{ch}-{ver} Translated Sanskrit Content (Gemini):</b>\n{text_bhash}'
+           flag_modified(record,'ramanuja')
+           update_ids.append({idx: f'{ch}-{ver}'})
+   if len(update_ids) > 0:
+        db.commit()
+   print("Exist",len(exist_ids))
+   print("Update", len(update_ids))
 
-    existing_records = db.query(Verse).all()
-    existing_records_map = {record.id: record for record in existing_records}
-
-    lang_code = 'hi'
-    gita_sa_path = os.path.join(BASE_DIR, "json using codes", f'gita_{lang_code}_complete_gemini.json')
-    with open(gita_sa_path, "r", encoding="utf-8") as f:
-        gita_data = json.load(f)
-    updated_id = []
-    inserted_id = []
-    for item in gita_data:
-        item_id = item['id']
-        c_r = existing_records_map.get(item_id)
-        if c_r:
-            meaning = item['meaning']
-            words = item['words']
-            # for pair in words:
-            #     trans = dynamic_sanskrit_transliterate(pair['sa'], lang_code)
-            #     pair['sa'] = f'{trans} ({pair['sa']})'
-            if c_r.meaning.get(lang_code):
-                c_r.meaning[lang_code]['description'] = meaning
-                c_r.meaning[lang_code]['anvayam'] = words
-                updated_id.append(item_id)
-            else:
-                c_r.meaning[lang_code] = {'description': meaning, 'footnotes': {}, 'anvayam': words}
-                inserted_id.append(item_id)
-            flag_modified(c_r, 'meaning')
-    db.commit()
-    print(f'Updated {len(updated_id)} records: {updated_id}')
-    print(f'inserted {len(inserted_id)} records: {inserted_id}')
+   # for record in records:
+   #     if record.desika.get('sa'):
+   #          data_item = {'id': record.id,
+   #              'bhashyam': record.desika.get('sa')}
+   #          data.append(data_item)
+   # gita_sa_path = os.path.join(BASE_DIR, "json using codes", 'desika_input.json')
+   # with open(gita_sa_path, "w", encoding="utf-8") as f:
+   #     json.dump(data, f, ensure_ascii=False, indent=4)
 
 if __name__ == '__main__':
     db_path = os.path.join(BASE_DIR, 'gita.db')
