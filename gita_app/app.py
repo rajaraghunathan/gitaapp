@@ -4,7 +4,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 from dotenv import load_dotenv
 from database import db, mail, migrate
 from models import Chapter, Verse, Student, AcharyaComment
-from translate import translate_api_groq, dynamic_sanskrit_transliterate, translate_api_gemini, remove_non_printable_from_object
+from translate import translate_api_groq, dynamic_sanskrit_transliterate, pipeline_sanskrit_bhashyam
 
 from auth import user, admin, routes
 
@@ -143,30 +143,36 @@ def get_acharya_translate_admin():
         AcharyaComment.verse_number == int(verse_number)
     ).first())
     acharya_dict = getattr(record, acharya)
-    if acharya_dict.get(target_lang):
-        return jsonify({
-            "success": True,
-            "translated_text": acharya_dict.get(target_lang)
-        })
     commentary = acharya_dict.get('sa')
     if not commentary:
         return jsonify({
             "success": False,
             "translated_text": 'Sanskrit Source is Not Available'
         })
-    translated = translate_api_gemini([commentary], target_lang, ai_route)
-    translated = remove_non_printable_from_object(translated)
-    if isinstance(translated, list):
+    translated = pipeline_sanskrit_bhashyam(commentary, target_lang, ai_route)
+    # translated = translate_api_gemini([commentary], target_lang, ai_route)
+    if not translated:
+        return jsonify({
+            "success": False,
+            "translated_text": f"Translation Error: Returned empty result"
+        })
+    else:
         shloka = f'{chapter_number}-{verse_number}'
         return jsonify({
             "success": True,
-            "translated_text": f'<b>{shloka} Translated From Sanskrit: </b>\n{" ".join(translated)}'
+            "translated_text": f'<b>{shloka} Translated From Sanskrit: </b>\n{translated}'
         })
-    else:
-        return jsonify({
-            "success": False,
-            "translated_text": f"Translation Error: {translated}"
-        })
+    # if isinstance(translated, list):
+    #     shloka = f'{chapter_number}-{verse_number}'
+    #     return jsonify({
+    #         "success": True,
+    #         "translated_text": f'<b>{shloka} Translated From Sanskrit: </b>\n{" ".join(translated)}'
+    #     })
+    # else:
+    #     return jsonify({
+    #         "success": False,
+    #         "translated_text": f"Translation Error: {translated}"
+    #     })
 
 with app.app_context():
     db.create_all()

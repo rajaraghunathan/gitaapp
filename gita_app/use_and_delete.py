@@ -1,13 +1,12 @@
 # Helper File to Inject the YouTube link
 import os, csv, ast, json, requests
 
-from spacy.lang import sa
 from sqlalchemy import create_engine, text, Table, MetaData, func
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
 from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
-from testing import batch_translate_mymemory
-from translate import batch_translate_list_azure, dynamic_sanskrit_transliterate, translate_api_gemini, remove_non_printable_from_object
+
+from translate import batch_translate_list_azure, dynamic_sanskrit_transliterate, remove_non_printable_from_object
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -124,7 +123,7 @@ def some_function():
    records = db.query(AcharyaComment).all()
    records_map = {record.id: record for record in records}
    acharya = 'desika'
-   json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_ta.json")
+   json_file = os.path.join(BASE_DIR, "json_translations", f"{acharya}_complete_ta.json")
    with open(json_file, "r", encoding="utf-8") as f:
        json_data = json.load(f)
    exist_ids =[]
