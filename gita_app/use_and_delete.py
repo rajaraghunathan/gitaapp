@@ -122,37 +122,42 @@ def download_public_json(file_id):
 def some_function():
    records = db.query(AcharyaComment).all()
    records_map = {record.id: record for record in records}
-   acharya = 'desika'
-   json_file = os.path.join(BASE_DIR, "json_translations", f"{acharya}_complete_ta.json")
-   with open(json_file, "r", encoding="utf-8") as f:
-       json_data = json.load(f)
-   exist_ids =[]
-   update_ids = []
-   for item in json_data:
-       idx = item.get('id')
-       bhashyam = item.get('bhashyam_ta')
-       record = records_map.get(idx)
-       ch = record.chapter_number
-       ver = record.verse_number
-       acharya_col = getattr(record, acharya)
-       if acharya_col.get('ta'):
-           exist_ids.append({idx: f'{ch}-{ver}'})
-       else:
-           text_bhash = remove_non_printable_from_object(bhashyam)
-           acharya_col['ta'] = f'<b>{ch}-{ver} Translated Sanskrit Content (Gemini):</b>\n{text_bhash}'
-           flag_modified(record,'ramanuja')
-           update_ids.append({idx: f'{ch}-{ver}'})
-   if len(update_ids) > 0:
-        db.commit()
-   print("Exist",len(exist_ids))
-   print("Update", len(update_ids))
+   acharyas = ['madhava','sankara']
+   for acharya in acharyas:
+       json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_ta.json")
+       with open(json_file, "r", encoding="utf-8") as f:
+           json_data = json.load(f)
+       exist_ids =[]
+       update_ids = []
+       for item in json_data:
+           idx = item.get('id')
+           bhashyam = item.get('bhashyam_ta')
+           record = records_map.get(idx)
+           ch = record.chapter_number
+           ver = record.verse_number
+           acharya_col = getattr(record, acharya)
+           if acharya_col.get('ta'):
+               exist_ids.append({idx: f'{ch}-{ver}'})
+           else:
+               text_bhash = remove_non_printable_from_object(bhashyam)
+               acharya_col['ta'] = f'<b>{ch}-{ver} Translated Sanskrit Content (Gemini):</b>\n{text_bhash}'
+               flag_modified(record,acharya)
+               update_ids.append({idx: f'{ch}-{ver}'})
+       if len(update_ids) > 0:
+            db.commit()
+       print(f"\nTask Completion Report: {acharya}")
+       print("Exist",len(exist_ids), exist_ids[:5])
+       print("Update", len(update_ids))
 
+
+   # data = []
    # for record in records:
-   #     if record.desika.get('sa'):
-   #          data_item = {'id': record.id,
-   #              'bhashyam': record.desika.get('sa')}
-   #          data.append(data_item)
-   # gita_sa_path = os.path.join(BASE_DIR, "json using codes", 'desika_input.json')
+   #     if record.sankara.get('sa'):
+   #         if 'did not comment' not in record.sankara['sa']:
+   #              data_item = {'id': record.id,
+   #                  'bhashyam': remove_non_printable_from_object(record.sankara.get('sa'))}
+   #              data.append(data_item)
+   # gita_sa_path = os.path.join(BASE_DIR, "json_translations", 'sankara_input.json')
    # with open(gita_sa_path, "w", encoding="utf-8") as f:
    #     json.dump(data, f, ensure_ascii=False, indent=4)
 
