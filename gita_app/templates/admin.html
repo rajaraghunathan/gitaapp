@@ -223,6 +223,10 @@
                                           <div class="card">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between" >
                                                 <button type="submit" form="ramanuja-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <div class="form-check form-switch">
+                                                  <input class="form-check-input" type="checkbox" role="switch" id="ramanuja-switch" onclick="showAcharyaLangContent('ramanuja')">
+                                                  <label class="form-check-label" for="ramanuja-switch">Hide</label>
+                                                </div>
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('ramanuja')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white">
@@ -237,6 +241,10 @@
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
                                                 <button type="submit" form="sankara-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <div class="form-check form-switch">
+                                                  <input class="form-check-input" type="checkbox" role="switch" id="sankara-switch" onclick="showAcharyaLangContent('sankara')">
+                                                  <label class="form-check-label" for="sankara-switch">Hide</label>
+                                                </div>
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('sankara')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
@@ -251,6 +259,10 @@
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
                                                 <button type="submit" form="madhava-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <div class="form-check form-switch">
+                                                  <input class="form-check-input" type="checkbox" role="switch" id="madhava-switch" onclick="showAcharyaLangContent('madhava')">
+                                                  <label class="form-check-label" for="madhava-switch">Hide</label>
+                                                </div>
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('madhava')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
@@ -265,6 +277,10 @@
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
                                                 <button type="submit" form="desika-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <div class="form-check form-switch">
+                                                  <input class="form-check-input" type="checkbox" role="switch" id="desika-switch" onclick="showAcharyaLangContent('desika')">
+                                                  <label class="form-check-label" for="desika-switch">Hide</label>
+                                                </div>
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('desika')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
@@ -279,6 +295,10 @@
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
                                                 <button type="submit" form="siva-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                                <div class="form-check form-switch">
+                                                  <input class="form-check-input" type="checkbox" role="switch" id="siva-switch" onclick="showAcharyaLangContent('siva')">
+                                                  <label class="form-check-label" for="siva-switch">Hide</label>
+                                                </div>
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('siva')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
@@ -584,6 +604,14 @@
             let div = document.getElementById(id);
             if (div) { div.remove(); }
         })
+        const navbar = document.getElementById("mainNavbar");
+        if (navbar) {
+            const updateNavbarHeight = () => {
+              document.documentElement.style.setProperty("--navbar-height", `${navbar.offsetHeight}px`);
+            };
+            updateNavbarHeight();
+            new ResizeObserver(updateNavbarHeight).observe(navbar);
+        }
     });
 
     function cleanRichText(htmlInput) {
@@ -1471,14 +1499,15 @@
         // const container = document.getElementById('dynamic-lang-fields-container');
         const rowId = acharya +'_row_' + Date.now() + Math.floor(Math.random() * 100);
         const div = document.createElement('div');
-        div.className = `p-2 border-bottom bg-light target-${acharya}-item`;
+        div.className = `p-2 border-bottom bg-light target-${acharya}-item ${acharya}-${langCode}`;
         div.id = rowId;
-        const isHidden = langCode === 'author' ? 'hidden' : 'text';
-        // const isDisabled = langCode === 'author' ? 'disabled' : '';
+        // div.style.display =  langCode === 'author' ? "none" : "block";
+        // const isHidden = langCode === 'author' ? 'hidden' : 'text';
+        const isDisabled = langCode === 'author' ? 'disabled' : '';
         div.innerHTML =
             `<div class="row g-1 align-items-center">
                 <div class="col-4">
-                    <input type="${isHidden}" class="form-control form-control-sm fw-bold ${acharya}-key-input" placeholder="Language (e.g., en)" value="${langCode}" required>
+                    <input class="form-control form-control-sm fw-bold ${acharya}-key-input" placeholder="Language (e.g., en)" value="${langCode}" required ${isDisabled}>
                 </div>
                 <div class="col-8 text-end">
                     ${langCode !== 'author' ?`
@@ -1488,7 +1517,7 @@
                 </div>
             </div>
             <!-- 1. The Input Area with form-control and an empty placeholder style -->
-            <div ${langCode !== 'author' ?`contenteditable="true"`: 'hidden'} class="form-control mt-2 ${acharya}-value-input acharya-admin-text-div"
+            <div ${langCode !== 'author' ?`contenteditable="true"`: ''} class="form-control mt-2 ${acharya}-value-input acharya-admin-text-div"
                placeholder="This field is required...">${contentText}</div>
             <!-- Error Message Display -->
             <div class="${acharya}-error-msg text-danger small mt-1 d-none">Please fill out this field.</div>
@@ -1500,10 +1529,25 @@
         }
         // div.querySelector('input').focus();
     }
-
+    function showAcharyaLangContent(acharya) {
+        const slLAng = document.getElementById("selected-meaning-language").innerText;
+        const langCode = langKeys[slLAng];
+        const divs = document.querySelectorAll(`#${acharya} .acharya-admin-div > div`);
+        if (!document.getElementById(`${acharya}-switch`).checked) {
+            divs.forEach(div=>{div.style.display = "block"})
+            return;
+        }
+        divs.forEach(div=>{
+            if (div.classList.contains(`${acharya}-${langCode}`)) {
+                div.style.display = 'block';
+            } else {
+                div.style.display = 'none';
+            }
+        })
+    }
     async function addAcharyaFieldRow(acharya) {
         const editLanguage = document.getElementById("selected-meaning-language").innerText;
-        const cleanCode = langKeys[editLanguage]
+        const cleanCode = langKeys[editLanguage];
         let keyInputs = document.querySelectorAll(`.${acharya}-key-input`);
         for (const input of keyInputs) {
             if (input.value === cleanCode) {
@@ -1622,6 +1666,10 @@
             acharya: acharya,
             commentary_data: internalDictionaryPayload
         };
+        if (!internalDictionaryPayload || Object.keys(internalDictionaryPayload).length === 0) {
+            showToast('Empty Contents', "warning");
+            return; // Prevents submitting an empty payload
+        }
 
         fetch('/api/commentaries/update', {
             method: 'POST',

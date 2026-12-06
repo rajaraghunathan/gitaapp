@@ -1,3 +1,7 @@
+:root {
+  --navbar-height: 56px; /* Default fallback value; JS will overwrite this */
+}
+
 body { background-color: #f7f1e3; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; min-height: 100vh; flex-direction: column; }
 .navbar-custom { background-color: #ffffff; border-bottom: 3px solid #d35400; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
 .navbar-brand-custom { font-weight: bold; color: #d35400 !important; font-size: 1.4rem; display: flex; align-items: center; }
@@ -118,13 +122,13 @@ body { background-color: #f7f1e3; font-family: 'Segoe UI', system-ui, sans-serif
     background-color: lime;
     font-weight: bold;
 }
-
 .sub-sticky {
   position: sticky;
-  top: 65px;
-  z-index: 1000;
+  top: var(--navbar-height); /* 56px acts as a fallback before JS runs */
+  z-index: 1000; /* Just below Bootstrap's default sticky-top z-index of 1020 */
   background-color: white;
 }
+
 /* Keep dropdown above the verse content */
 #verseList {
     max-height: calc(100vh - 130px);

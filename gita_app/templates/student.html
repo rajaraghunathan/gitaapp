@@ -449,6 +449,15 @@
 
         const gitaCanvas = document.getElementById('gitaCard');
         gitaCanvas.addEventListener('hidden.bs.offcanvas', function () {deleteCards()})
+
+        const navbar = document.getElementById("mainNavbar");
+        if (navbar) {
+            const updateNavbarHeight = () => {
+              document.documentElement.style.setProperty("--navbar-height", `${navbar.offsetHeight}px`);
+            };
+            updateNavbarHeight();
+            new ResizeObserver(updateNavbarHeight).observe(navbar);
+        }
     });
 
     function lockDOM() {

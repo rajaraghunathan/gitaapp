@@ -125,6 +125,9 @@ def some_function():
    acharyas = ['madhava','sankara']
    for acharya in acharyas:
        json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_ta.json")
+       if not os.path.isfile(json_file):
+           print (f"The JSON File {acharya}_complete_ta.json does not exist")
+           return
        with open(json_file, "r", encoding="utf-8") as f:
            json_data = json.load(f)
        exist_ids =[]
