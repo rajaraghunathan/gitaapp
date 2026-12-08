@@ -5,6 +5,9 @@
 <div class="container-fluid my-2 px-2">
         <!-- Dashboard Switcher Controls -->
         <div class="sub-sticky">
+            <div class="text-center">
+                <i id="chapter-name" class="fw-bold p-2" style="color: blue"></i>
+            </div>
             <div class="d-flex align-items-center p-2 rounded shadow-sm border" id="adminTabs" style="top: 56px;">
             <!-- Right Side: Integrated Text Styling Toolbar -->
                 <button class="fw-bold btn btn-sm btn-warning bt-sm" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">
@@ -728,7 +731,8 @@
                 const listContainer = document.getElementById('verseList');
                 listContainer.innerHTML = '';
                 flattenedVerseList.length = 0
-                document.getElementById("c-name").textContent = 'CH.' + chapters[0].chapter_number + ' - ' + chapters[0].name
+                // document.getElementById("c-name").textContent = 'CH.' + chapters[0].chapter_number + ' - ' + chapters[0].name;
+                document.getElementById('chapter-name').innerText = `Ch.${chapters[0].chapter_number}-${chapters[0].name}`
                 chapters.forEach(v => {
                     const li = document.createElement('li');
                     li.className = "verse-item dropdown-item d-flex justify-content-between align-items-center";

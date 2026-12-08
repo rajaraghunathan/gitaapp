@@ -479,7 +479,7 @@
                 chapters.forEach(v => {
                     document.getElementById("chapterName").innerText = `${v.chapter_number}) ${v.name}`;
                     // document.getElementById('chapter-num').innerText = "Chapter-" + v.chapter_number;
-                    document.getElementById('chapter-name').innerText = `Ch.${v.chapter_number}) ${v.name}`
+                    document.getElementById('chapter-name').innerText = `Ch.${v.chapter_number}-${v.name}`
                     const li = document.createElement('li');
                     li.className = "verse-item dropdown-item d-flex justify-content-between align-items-center";
                     li.dataset.verse = v.verse_number.toString();
