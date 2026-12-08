@@ -122,33 +122,37 @@ def download_public_json(file_id):
 def some_function():
    records = db.query(AcharyaComment).all()
    records_map = {record.id: record for record in records}
-   acharyas = ['madhava','sankara']
+   acharyas = ['ramanuja', 'desika', 'madhava', 'sankara']
+   lang_code = 'te'
    for acharya in acharyas:
-       json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_ta.json")
+       json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_{lang_code}.json")
        if not os.path.isfile(json_file):
-           print (f"The JSON File {acharya}_complete_ta.json does not exist")
-           return
+           print (f"The JSON File {acharya}_complete_{lang_code}.json does not exist")
+           continue
        with open(json_file, "r", encoding="utf-8") as f:
            json_data = json.load(f)
        exist_ids =[]
        update_ids = []
        for item in json_data:
            idx = item.get('id')
-           bhashyam = item.get('bhashyam_ta')
+           bhashyam = item.get(f'bhashyam_{lang_code}')
+           if not bhashyam:
+               print(f'The {acharya}_{lang_code} Bhasham is not available for the id: [{idx}]')
+               continue
            record = records_map.get(idx)
            ch = record.chapter_number
            ver = record.verse_number
            acharya_col = getattr(record, acharya)
-           if acharya_col.get('ta'):
+           if acharya_col.get(lang_code):
                exist_ids.append({idx: f'{ch}-{ver}'})
            else:
                text_bhash = remove_non_printable_from_object(bhashyam)
-               acharya_col['ta'] = f'<b>{ch}-{ver} Translated Sanskrit Content (Gemini):</b>\n{text_bhash}'
+               acharya_col[lang_code] = f'<b>{ch}-{ver} Translated Sanskrit Content (Gemini):</b>\n{text_bhash}'
                flag_modified(record,acharya)
                update_ids.append({idx: f'{ch}-{ver}'})
        if len(update_ids) > 0:
             db.commit()
-       print(f"\nTask Completion Report: {acharya}")
+       print(f"\nTask Completion Report: {acharya}_{lang_code}")
        print("Exist",len(exist_ids), exist_ids[:5])
        print("Update", len(update_ids))
 
