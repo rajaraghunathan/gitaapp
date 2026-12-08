@@ -8,9 +8,9 @@
     <input type="hidden" id="input_verse_number">
     <!-- 1. The content container with bold words -->
     <div class="sub-sticky py-2">
-<!--        <div class="text-center">-->
-<!--            <i id="chapte-num" class="p-2" style="font-weight: bold; color: #fd7e14; font-size: 1.5rem"></i>-->
-<!--        </div>-->
+        <div class="text-center">
+            <i id="chapter-name" class="fw-bold p-2" style="color: blue"></i>
+        </div>
         <div class="d-flex w-100 align-items-center gap-2 px-2 py-2">
             <button class="fw-bold btn btn-warning bt-sm" type="button" data-bs-toggle="collapse" data-bs-target="#studentToggleMenu">
               Menu
@@ -477,8 +477,9 @@
                 listContainer.innerHTML = '';
                 flattenedVerseList.length = 0
                 chapters.forEach(v => {
-                    document.getElementById("chapterName").innerText = v.chapter_number + ") " + v.name
-                    document.getElementById('chapter-num').innerText = "Chapter-" + v.chapter_number + ": " + v.name
+                    document.getElementById("chapterName").innerText = `${v.chapter_number}) ${v.name}`;
+                    // document.getElementById('chapter-num').innerText = "Chapter-" + v.chapter_number;
+                    document.getElementById('chapter-name').innerText = `Ch.${v.chapter_number}) ${v.name}`
                     const li = document.createElement('li');
                     li.className = "verse-item dropdown-item d-flex justify-content-between align-items-center";
                     li.dataset.verse = v.verse_number.toString();
