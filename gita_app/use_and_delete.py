@@ -150,11 +150,12 @@ def some_function():
                acharya_col[lang_code] = f'<b>{ch}-{ver} Translated Sanskrit Content (Gemini):</b>\n{text_bhash}'
                flag_modified(record,acharya)
                update_ids.append({idx: f'{ch}-{ver}'})
-       if len(update_ids) > 0:
-            db.commit()
        print(f"\nTask Completion Report: {acharya}_{lang_code}")
-       print("Exist",len(exist_ids), exist_ids[:5])
-       print("Update", len(update_ids))
+       print("Exists",len(exist_ids), exist_ids[:5])
+       print("Updates", len(update_ids), update_ids[:5])
+       if len(update_ids) > 0:
+           db.commit()
+           print(f'Database commited for {acharya}_{lang_code} updated: {len(update_ids)} records')
 
 
    # data = []
