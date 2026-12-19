@@ -268,7 +268,7 @@ def get_acharya_comment_student():
     #     acharya_dict[key] = processed_dict[key]
     return jsonify(acharya_dict)
 
-@routes.route('/api/acharya/student', methods=['POST'])
+@routes.route('/api/acharya/student/update', methods=['POST'])
 def post_acharya_comment_student():
     if 'user_id' not in session:
         return jsonify({"error": "Unauthorized"}), 403
