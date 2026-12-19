@@ -268,7 +268,7 @@ def get_acharya_comment_student():
     #     acharya_dict[key] = processed_dict[key]
     return jsonify(acharya_dict)
 
-@routes.route('/api/acharya/student/update', methods=['POST'])
+@routes.route('/api/check/update', methods=['POST'])
 def post_acharya_comment_student():
     if 'user_id' not in session:
         return jsonify({"error": "Unauthorized"}), 403
@@ -300,6 +300,17 @@ def post_acharya_comment_student():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": "Database update failed", "details": str(e)}), 500
+
+@routes.route('/api/debug-routes', methods=['GET'])
+def debug_routes():
+    from flask import current_app
+    rules = [
+        {"rule": str(r), "methods": list(r.methods)}
+        for r in current_app.url_map.iter_rules()
+        if "acharya" in str(r)
+    ]
+    return jsonify(rules)
+
 
 @routes.route('/api/quiz/<int:chapter_num>//<lang>', methods=['GET'])
 def get_randomized_quiz(chapter_num, lang):
