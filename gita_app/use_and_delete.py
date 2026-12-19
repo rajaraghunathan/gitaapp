@@ -120,6 +120,7 @@ def download_public_json(file_id):
         raise Exception(f"Failed to download file. Status code: {response.status_code}")
 
 def some_function():
+   print('new Content Updated')
    records = db.query(AcharyaComment).all()
    records_map = {record.id: record for record in records}
    acharyas = ['ramanuja', 'desika', 'madhava', 'sankara']
