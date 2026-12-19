@@ -852,7 +852,7 @@
             acharya: divEl.getAttribute("id"),
             commentary: div.innerHTML
         }
-        fetch('/api/check/update', {
+        fetch('/api/acharya/student/update', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
