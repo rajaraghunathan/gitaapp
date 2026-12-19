@@ -175,6 +175,20 @@
                                     <li class="px-2">
                                     <button id="share-btn" type="button" class="btn">&#x1F4E4;&#xFE0E;</button>
                                   </li>
+                                    {% if student.email == 'raja.raghunathan@gmail.com' %}
+                                        <li class="px-2">
+                                            <button type="button" class="btn btn-outline-success btn-sm" onclick="updateAcharya()">Update</button>
+                                        </li>
+                                        <li class="px-2">
+                                            <div class="btn-group" role="group" aria-label="Text formatting">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary fw-bold py-1 px-2" onclick="setStyle('bold')">B</button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary fst-italic py-1 px-2" onclick="setStyle('italic')">I</button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary text-decoration-underline py-1 px-2" onclick="setStyle('underline')">U</button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
+                                            </div>
+                                        </li>
+                                    {% endif %}
                                 </ul>
                               </div>
                               <div class="card-body tab-content">
@@ -809,15 +823,61 @@
                 const acharyaText = data[item.id][lang];
                 let language = langVals[lang];
                 if (status === "No Translation") { language = langVals["en"]}
-                const commentary  = "<strong>" + author + ": (" + language + " - " +  status +")</strong><br><br>" + acharyaText;
+                const html1 = `<span class="fw-bold">${author}: (${language}-${status})</span><br><br>`;
+                const student =  "{{ student.email }}";
+                const html2 = `<div ${student === "raja.raghunathan@gmail.com" ?`contenteditable="true"`: ''} class="${status}">${acharyaText}</div>`;
+                // let html2 = `<p class="${status}">${acharyaText}</p>`;
                 const container = document.getElementById(item.id);
-                container.innerHTML = commentary;
+                container.innerHTML = html1 + html2;
             })
         }).catch(() => {
             resetCommentaryWorkspace();
         })
         .finally(() => {
             unlockDOM();
+        });
+    }
+    function updateAcharya () {
+        const divEl = document.querySelector(".acharya-div.active");
+        if (!divEl) return;
+        const div = divEl.querySelector("div");
+        if (div.className !== "Default Content") {
+            showToast("Only Default Content is Updated", "warning");
+            return;
+        }
+        const payload = {
+            lang : currentMeaningLanguage,
+            chapter: activeVerseChapterNum,
+            verse: activeVerseNumber,
+            acharya: divEl.getAttribute("id"),
+            commentary: div.innerHTML
+        }
+        fetch('/api/acharya/student', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(response => {
+            return response.json().then(data => {
+                if (!response.ok) {
+                    // Throw an error with the backend message if status code is 400, 403, 500, etc.
+                    throw new Error(data.error || 'Something went wrong');
+                }
+                return data;
+            });
+        })
+        .then(data => {
+            // 2. Handle successful responses based on custom status keys
+            if (data.status === 'similar') {
+                showToast(data.message || "No changes detected.", "warning");
+            } else if (data.success) {
+                showToast(data.message || "Commentary saved successfully!", "success");
+                div.innerHTML = data.commentary || "";
+            }
+        })
+        .catch(error => {
+            // 3. Capture and display network errors or thrown backend validation errors
+            console.error('Error updating commentaries:', error);
+            showToast(error.message, "danger");
         });
     }
 
@@ -1331,7 +1391,7 @@
 
     // Return clean text without extra trailing spaces
       const textContent = clone.textContent.replace(/\n\s*\n/g, "\n\n").trim();
-      console.log(textContent)
+      // console.log(textContent)
     return textContent;
   }
 
@@ -1358,6 +1418,10 @@
       window.open(`https://whatsapp.com{encodedText}`, "_blank", "noopener,noreferrer");
     }
   });
+
+  function setStyle(command) {
+    document.execCommand(command, false, null);
+  }
 </script>
 
 

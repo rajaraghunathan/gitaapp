@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from translate import dynamic_sanskrit_transliterate, translate_api_groq, remove_non_printable_from_object #customized function
 from zoneinfo import ZoneInfo
 from .admin import read_json_from_drive, update_json_in_drive
+from sqlalchemy.orm.attributes import flag_modified
 
 routes = Blueprint("routes", __name__)
 
@@ -266,6 +267,39 @@ def get_acharya_comment_student():
     # for key in processed_dict.keys():
     #     acharya_dict[key] = processed_dict[key]
     return jsonify(acharya_dict)
+
+@routes.route('/api/acharya/student', methods=['POST'])
+def post_acharya_comment_student():
+    if 'user_id' not in session:
+        return jsonify({"error": "Unauthorized"}), 403
+    student_email = db.session.query(Student).filter(Student.id == session['user_id']).first().email
+    if student_email != 'raja.raghunathan@gmail.com':
+        return jsonify({"error": "Unauthorized"}), 403
+    payload = request.get_json()
+    if not payload:
+        return jsonify({"error": "Missing payload"}), 400
+    c_num = int(payload.get('chapter'))
+    v_num = int(payload.get('verse'))
+    acharya = payload.get('acharya')  # e.g., 'siva'
+    commentary = payload.get('commentary')
+    cleaned_commentary = remove_non_printable_from_object(commentary)
+    lang = payload.get('lang')
+    if not acharya or not hasattr(AcharyaComment, acharya):
+        return jsonify({"error": f"Invalid column: {acharya}"}), 400
+    record = db.session.query(AcharyaComment).filter(AcharyaComment.chapter_number == c_num, AcharyaComment.verse_number == v_num).first()
+    current_data = getattr(record, acharya) or {}
+    if current_data.get(lang) == cleaned_commentary:
+        return jsonify({"status": "similar", "message": f"No changes detected for {acharya}. Data is identical."}), 200
+    try:
+        updated_data = dict(current_data)
+        updated_data[lang] = cleaned_commentary
+        setattr(record, acharya, updated_data)
+        flag_modified(record, acharya)
+        db.session.commit()
+        return jsonify({"success": True, "message": f"Database updated successfully for {acharya}.", "commentary": cleaned_commentary}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Database update failed", "details": str(e)}), 500
 
 @routes.route('/api/quiz/<int:chapter_num>//<lang>', methods=['GET'])
 def get_randomized_quiz(chapter_num, lang):
