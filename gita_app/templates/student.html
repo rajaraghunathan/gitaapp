@@ -8,8 +8,9 @@
     <input type="hidden" id="input_verse_number">
     <!-- 1. The content container with bold words -->
     <div class="sub-sticky py-2">
-        <div class="text-center">
+        <div class="text-center gap-2">
             <i id="chapter-name" class="fw-bold p-2" style="color: blue"></i>
+            <i id="verse-name" class="fw-bold p-2" style="color: purple"></i>
         </div>
         <div class="d-flex w-100 align-items-center gap-2 px-2 py-2">
             <button class="fw-bold btn btn-warning bt-sm" type="button" data-bs-toggle="collapse" data-bs-target="#studentToggleMenu">
@@ -566,6 +567,7 @@
             listButton.innerHTML = `${verse.chapter_number}.${verse.verse_number} ${verse.shlok[0].shloka}`;
 
             globalActiveChapter = parseInt(ch);
+            document.getElementById('verse-name').innerText = `Verse-${verse.verse_number}`
             document.getElementById('form_verse_id').value = parseInt(id);
             document.getElementById('input_chapter').value = parseInt(ch);
             document.getElementById('input_verse_number').value = parseInt(vn);

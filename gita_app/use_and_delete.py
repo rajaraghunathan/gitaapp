@@ -123,7 +123,7 @@ def some_function():
    records = db.query(AcharyaComment).all()
    records_map = {record.id: record for record in records}
    acharyas = ['ramanuja', 'desika', 'madhava', 'sankara']
-   lang_code = 'te'
+   lang_code = 'hi'
    for acharya in acharyas:
        json_file = os.path.join(BASE_DIR, "json using codes", f"{acharya}_complete_{lang_code}.json")
        if not os.path.isfile(json_file):

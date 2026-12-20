@@ -271,15 +271,12 @@
     {% block extra_js %}{% endblock %}
 
 <!--    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"> </div>-->
-    <div class="toast-container position-fixed bottom-0 start-50 p-3" id="toastContainer"> </div>
+    <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x" id="toastContainer"> </div>
 <script>
     function showToast(message, type = "success") {
             const toast = document.createElement("div");
             const bgClass = type === "success" ? "success" : (type === "warning" ? "warning" : "danger");
-            toast.className =
-                `toast align-items-center slideIn fadeOut
-                 text-bg-${bgClass}
-                 border-0`;
+            toast.className =`toast align-items-center slideIn fadeOut bg-${bgClass} border-0`;
             toast.role = "alert";
             toast.innerHTML = `
                 <div class="d-flex">
@@ -309,12 +306,7 @@
             bsToast.show();
 
             // Remove from DOM later
-            toast.addEventListener(
-                "hidden.bs.toast",
-                () => {
-                    toast.remove();
-                }
-            );
+            toast.addEventListener("hidden.bs.toast", () => {toast.remove();});
         }
 </script>
 </body>
