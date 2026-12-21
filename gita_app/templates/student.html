@@ -516,25 +516,22 @@
                 const verseList = document.querySelectorAll('.verse-item')
                 if (targetedId && flattenedVerseList.some(item => item.id == targetedId)) {
                     const verseButton = verseList[verseId-1];
-                    verseButton.onclick = () => loadVerse(lastLang, targetedId, chapterId, verseId);
-                    verseButton.click();
-                    // loadVerse(lang, targetedId, chapterId, verseId);
+                    verseButton?.classList.add('active');
+                    // verseButton.onclick = () => loadVerse(lastLang, targetedId, chapterId, verseId);
+                    // verseButton.click();
+                    loadVerse(lastLang, targetedId, chapterId, verseId);
                     loadActiveChapterQuiz(chapterId);
                     // lastLang='en'; targetedId=null; chapterId=null; verseId=null;
                 } else if (flattenedVerseList.length > 0) {
                     const verseButton = verseList[0];
                     const selectedLang = document.getElementById("lang-dropdown").innerText;
-                    const Slang = langKeys[selectedLang.trim()] || currentMeaningLanguage
-                    verseButton.onclick = () => loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
-                    verseButton.click();
-                    // loadVerse("en", flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
+                    const Slang = langKeys[selectedLang.trim()] || currentMeaningLanguage;
+                    verseButton?.classList.add('active');
+                    // verseButton.onclick = () => loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
+                    // verseButton.click();
+                    loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
                     loadActiveChapterQuiz(flattenedVerseList[0].chapter);
                 }
-                // document.getElementById('form_verse_id').value = targetedId ? parseInt(targetedId) :  parseInt(flattenedVerseList[0].id);
-                // document.getElementById('input_chapter').value = chapterId ? parseInt(chapterId) :  parseInt(flattenedVerseList[0].chapter);
-                // document.getElementById('input_verse_number').value = verseId ? parseInt(verseId) : parseInt(flattenedVerseList[0].verse);
-                // const langElOlId = `${currentMeaningLanguage}-lang`;
-                // document.getElementById(langElOlId).click();
                 fetchGlossary(); fetchFaq();
                 document.getElementById("studentMenuDismiss").click();
             });
@@ -563,7 +560,6 @@
             return res.json();
         }).then(verse => {
             const listButton = document.getElementById("verse-list-button");
-            // listButton.innerHTML = `${verse.chapter_number}.${verse.verse_number} ${verse.shloka.sa}`;
             listButton.innerHTML = `${verse.chapter_number}.${verse.verse_number} ${verse.shlok[0].shloka}`;
 
             globalActiveChapter = parseInt(ch);
@@ -622,14 +618,6 @@
             const btn = document.querySelector('ul button[data-bs-target="#shloka"]');
             btn ? btn.click() : false
 
-            // document.querySelector("#shloka-div .card-header").innerHTML = htmlContent1;
-            // document.querySelector("#shloka-div .card-body").innerHTML = htmlContent2;
-            // document.querySelectorAll("#shloka-div a").forEach((aTag) => {
-            //     if (aTag.getAttribute("href") === "#shloka") {
-            //         aTag.click();
-            //     }
-            // })
-
             const langDropdown = document.getElementById("lang-dropdown");
             const dropdownMenu = langDropdown.closest('.dropdown');
             dropdownMenu.querySelectorAll('.dropdown-item').forEach(li=>{
@@ -664,7 +652,6 @@
             loadCommentaryForAuthor(lang);
 
             // Loads Student Comment Block
-            cancelInlineCommentEdit();
             renderCommentsPane(id);
 
         }).catch(err => console.error("Error retrieving verse details:", err))
@@ -887,6 +874,7 @@
     async function renderCommentsPane(vid) {
         const container = document.getElementById('commentsScrollContainer');
         container.innerHTML = '';
+        cancelInlineCommentEdit();
         const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const res = await fetch(`/api/student_comments/${vid}`, {
             method: 'GET',
@@ -904,16 +892,11 @@
             container.innerHTML = '<p class="no-data-notice">No reflections posted yet on this verse.</p>';
             return;
         }
+
         comments_data.forEach(c => {
             const item = document.createElement('div');
             item.className = 'comment-item';
-
-            // Read current browser tracking identity safely from structural components
-            // (Matches string equality against context parameter values generated inside the loop framework)
             let runtimeActionControls = '';
-
-            // Show operation controls if the current user owns this comment
-            // (Backend validates user ownership using the student's ID matched against session credentials)
             runtimeActionControls = `
                 <div class="comment-actions">
                     <span class="action-link" onclick="setupInlineCommentEdit(${c.id}, \`${escapeStringValue(c.text)}\`)">Edit</span>
@@ -950,7 +933,7 @@
             })
             .then(res => {
                 if (res.ok) {
-                    loadVerse (currentMeaningLanguage, currentActiveId, activeVerseChapterNum, activeVerseNumber);
+                    renderCommentsPane(currentActiveId);
                 } else {
                     alert("Modification operation rejected by server validation filters.");
                 }
@@ -968,7 +951,7 @@
             .then(res => {
                 if (res.ok) {
                     box.value = '';
-                    loadVerse (currentMeaningLanguage, currentActiveId, activeVerseChapterNum, activeVerseNumber);
+                    renderCommentsPane(currentActiveId);
                 } else {
                     alert("Could not process commentary registration parameters.");
                 }
@@ -990,17 +973,30 @@
         document.getElementById('commentSubmitBtn').innerText = "Post Reflection";
     }
 
-    function triggerCommentPurge(id) {
-        if (!confirm("Permanently drop this reflection from the public stream?")) return;
-
-        fetch(`/api/comments/${id}`, { method: 'DELETE' })
-            .then(res => {
-                if (res.ok) {
-                    loadVerse (currentMeaningLanguage, currentActiveId, activeVerseChapterNum, activeVerseNumber);
-                } else {
-                    alert("Purge request rejected by processing filter layers.");
-                }
-            });
+    async function triggerCommentPurge(id) {
+        const trigger = document.activeElement;
+        const div = document.getElementById(`comment-text-view-${id}`)
+        const student = div?.closest('.comment-item')?.querySelector('.comment-meta span:first-child')?.textContent || "";
+        const comment = div?.textContent || "";
+        const body = `Do You Want to Permanently Delete <b>(ID: #${id}) "${comment}" of ${student}</b> from the public stream?`
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
+        if(!confirmed) return;
+        if (trigger) trigger.disabled = true;
+        try {
+            const res = await fetch(`/api/comments/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+              await  renderCommentsPane(currentActiveId);
+            } else {
+              alert('Purge request rejected by processing filter layers.');
+            }
+          } catch (error) {
+            console.error('Failed to purge reflection:', error);
+            alert('Network error while trying to purge reflection.');
+          } finally {
+            if (trigger && document.body.contains(trigger)) {
+              trigger.disabled = false;
+            }
+          }
     }
 
     function escapeStringValue(str) {

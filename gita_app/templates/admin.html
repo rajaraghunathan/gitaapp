@@ -1623,11 +1623,15 @@
         });
     }
 
-    function removeAcharyaFieldRow(elementId) {
+    async function removeAcharyaFieldRow(elementId) {
         const row = document.getElementById(elementId);
-        if (row) {
-            row.remove();
-        }
+        if (!row) return;
+        const trigger = document.activeElement;
+        const title = `Confirm Delete ${elementId}`
+        const body = "This Action Can't be Undone"
+        const confirmed = await confirmDelete({title:title, triggerEl:trigger});
+        if(!confirmed) return;
+        row.remove();
     }
 
     async function commitAcharyaForm(event, acharya) {
@@ -1762,9 +1766,14 @@
         });
     }
 
-    function deleteCommentEntry(id) {
-        if (!confirm("Purge this student remark object from the registry feed?")) return;
-        fetch(`/api/comments/${id}`, { method: 'DELETE' }).then(res => { if (res.ok) fetchGlobalComments(); });
+    async function deleteCommentEntry(id) {
+        const trigger = document.activeElement;
+        const email = trigger.closest('tr').querySelector('td[data-label="Student: "] small').textContent;
+        const body = `Purge <b>${email} comments (ID: ${id})</b> from Database? This Action Cannot be Undone.`
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
+        if(!confirmed) return;
+        const res = await fetch(`/api/comments/${id}`, { method: 'DELETE' });
+        if (res.ok) {fetchGlobalComments();}
     }
 
      function fetchStudentList() {
@@ -1793,9 +1802,14 @@
             });
     }
 
-    function deleteStudentEntry(id){
-        if (!confirm("Delete the Student from Database?")) return;
-        fetch(`/api/students/${id}`, { method: 'DELETE' }).then(res => { if (res.ok) fetchStudentList(); });
+    async function deleteStudentEntry(id){
+        const trigger = document.activeElement;
+        const email = trigger.closest('tr').querySelector('td[data-label="Email: "]').textContent;
+        const body = `Delete the Student <b>(${email})</b> from Database? This Action Cannot be Undone.`
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
+        if(!confirmed) return;
+        const res = await fetch(`/api/students/${id}`, { method: 'DELETE' });
+        if (res.ok) {fetchStudentList();}
     }
 
     function escapeString(str) {
@@ -2009,9 +2023,13 @@
         }
     }
 
-    function deleteQuiz(quizId, status) {
-        const userConfirmed = confirm('Do you want to delete the quiz?');
-        if (!userConfirmed) {return;}
+    async function deleteQuiz(quizId, status) {
+        const trigger = document.activeElement;
+        const question = document.querySelector(`[data-question-id="${quizId}"]`).querySelector('.question').textContent;
+        const body = `Delete the Quiz-Id: ${quizId} <b>(${question})</b> from Database? This Action Cannot be Undone.`
+        const title = `Do you want to delete the quiz: ${quizId} ?`
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
+        if(!confirmed) return;
         const index = quizData.findIndex(item => item.id === quizId);
         (status === 'new') ? quizData.splice(index, 1) : quizData[index].status = 'deleted';
         const divEl = document.querySelector(`div[data-question-id="${quizId}"]`);
@@ -2117,15 +2135,15 @@
 
     function updateGlossary(id, el) {
         const tr = el.closest('tr');
-        const ques = tr.querySelector(".glossq").innerHTML;
-        const ans = tr.querySelector(".glossa").innerHTML;
+        const ques = tr.querySelector(".glossq").innerHTML.trim();
+        const ans = tr.querySelector(".glossa").innerHTML.trim();
         const lang = document.getElementById("select-glossary-lang").value;
         if (ques === "" || ans == "") {
             showToast("Word or Glossary is missing", "warning");
             return;
         }
         const filtered = glossaryData.filter(g=>g.id !== parseInt(id))
-        const saWordExist = filtered.some(g => g.question['sa'] === ques.trim());
+        const saWordExist = filtered.some(g => g.question['sa'] === cleanRichText(ques));
         if (saWordExist) {
             showToast("Duplicate for " + ques, "warning");
             return;
@@ -2162,9 +2180,12 @@
         }).catch(err => showToast(err.message, "danger"));
     }
 
-    function deleteGlossary(id, el) {
-        const userConfirmed = confirm('Do you want to delete the item?');
-        if (!userConfirmed) {return;}
+    async function deleteGlossary(id, el) {
+        const trigger = document.activeElement;
+        const glossary = el.closest('tr').querySelector('td[data-label="Word: "] div').textContent;
+        const body = `Delete the Glossary-Id: ${id} for <b>(${glossary})</b> from Database? This Action Cannot be Undone.`
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
+        if(!confirmed) return;
         if (id === "new") {
             el.closest('tr').remove()
         } else {
@@ -2188,7 +2209,8 @@
             }).then(res => res.json()).then(data => {
                 if (data.success) {
                     showToast(data.message, "success");
-                    document.getElementById("glossary-fetch-button").click();
+                    fetchGlossary();
+                    // document.getElementById("glossary-fetch-button").click();
                 } else {
                     showToast(data.message, "danger")
                 }
@@ -2288,9 +2310,12 @@
 
     }
 
-    function deleteFaq(id, el) {
-        const userConfirmed = confirm('Do you want to delete the item?');
-        if (!userConfirmed) {return;}
+    async function deleteFaq(id, el) {
+        const trigger = document.activeElement;
+        const faq = el.closest('tr').querySelector('td[data-label="Question: "] div').textContent;
+        const body = `Delete the FAQ-Id: ${id} <b>(${faq})</b> from Database? This Action Cannot be Undone.`
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
+        if(!confirmed) return;
         if (id === "new") {
             el.closest('tr').remove()
         } else {

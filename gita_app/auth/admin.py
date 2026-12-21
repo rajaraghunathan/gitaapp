@@ -337,6 +337,8 @@ def admin_glossary_update_or_delete():
             glossary = table.query.get(int(idx))
             if glossary.answer.get(lang):
                 glossary.answer.pop(lang)
+            if glossary.answer == {}:
+                db.session.delete(glossary)
             db.session.commit()
             return jsonify({'success': True, 'message': 'Item Deleted Successfully in Database'}), 200
     except Exception as e:
