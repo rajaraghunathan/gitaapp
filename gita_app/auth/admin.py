@@ -168,13 +168,13 @@ def update_commentaries():
         return jsonify({"error": "Database update failed", "details": str(e)}), 500
 
 @admin.route('/api/comments/all', methods=['GET'])
-def get_all_comments_admin():
+def get_all_comments_admin(utc=None):
     if not session.get('admin_logged_in'): return jsonify({"error": "Unauthorized"}), 403
     user_tz_name = request.headers.get('X-User-Timezone', 'UTC')
-    try:
+    if utc:
+        user_zone = ZoneInfo(utc)
+    else:
         user_zone = ZoneInfo(user_tz_name)
-    except Exception:
-        user_zone = ZoneInfo('UTC')  # Fallback if timezone name is unrecognized
     comments = Comment.query.order_by(Comment.timestamp.desc()).all()
     return jsonify([{
         "id": c.id, "text": c.text, "student_name": c.student.name, "student_email": c.student.email,
@@ -197,7 +197,8 @@ def delete_student(sid):
         return jsonify({"error": "Unauthorized Access Rule"}), 403
     db.session.delete(student)
     db.session.commit()
-    return jsonify({"success": True})
+    student_data = get_all_students_admin().get_json()
+    return jsonify({"success": True, "sdata": student_data})
 
 @admin.route('/admin/export/<string:data_type>')
 def admin_csv_export(data_type):

@@ -133,16 +133,15 @@ def get_single_verse_user():
         return jsonify({"error": "Unauthorized"}), 403
 
 @routes.route('/api/student_comments/<int:vid>', methods=['GET'])
-def get_student_comments(vid):
+def get_student_comments(vid, utc=None):
     if 'user_id' not in session: return jsonify({"error": "Unauthorized"}), 401
     user_tz_name = request.headers.get('X-User-Timezone', 'UTC')
     language = request.headers.get('lang', 'en')
     session['language'] = language
-    try:
+    if utc:
+        user_zone = ZoneInfo(utc)
+    else:
         user_zone = ZoneInfo(user_tz_name)
-    except Exception:
-        user_zone = ZoneInfo('UTC')  # Fallback if timezone name is unrecognized
-
     v = Verse.query.get_or_404(vid)
     if 'user_id' in session:
         student = Student.query.get_or_404(session['user_id']) #Student.query.get(session['user_id'])

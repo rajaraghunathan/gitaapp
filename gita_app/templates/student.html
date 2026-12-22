@@ -646,13 +646,10 @@
             const keys = Object.keys(loadedMeaningLanguages);
             const initialLang = keys.length > 0 ? keys[0] : null;
             loadMeaningLanguageContext(initialLang);
-            // updateMeaningLanguageDropdownOptions(initialLang);
-
             // Loads the Acharya Commentary Block
             loadCommentaryForAuthor(lang);
-
             // Loads Student Comment Block
-            renderCommentsPane(id);
+            getStudentComments(id);
 
         }).catch(err => console.error("Error retrieving verse details:", err))
         .finally(() => {
@@ -870,30 +867,15 @@
         });
     }
 
-    // Render verse-specific discussions chronologically
-    async function renderCommentsPane(vid) {
+    function renderStudentComments(data) {
         const container = document.getElementById('commentsScrollContainer');
         container.innerHTML = '';
         cancelInlineCommentEdit();
-        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const res = await fetch(`/api/student_comments/${vid}`, {
-            method: 'GET',
-            headers: {
-            'Content-Type': 'application/json',
-            'X-User-Timezone': userTimezone, // <-- Sends timezone to the backend
-            'lang':currentMeaningLanguage
-            }
-        });
-
-        const data = await res.json();
-
-        const comments_data = data.comments
-        if (!comments_data || comments_data.length === 0) {
+        if (!data.comments || data.comments.length === 0) {
             container.innerHTML = '<p class="no-data-notice">No reflections posted yet on this verse.</p>';
             return;
         }
-
-        comments_data.forEach(c => {
+        data.comments.forEach(c => {
             const item = document.createElement('div');
             item.className = 'comment-item';
             let runtimeActionControls = '';
@@ -917,45 +899,62 @@
             container.appendChild(item);
         });
     }
+    // Render verse-specific discussions chronologically
+    async function getStudentComments(vid) {
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const res = await fetch(`/api/student_comments/${vid}`, {
+            method: 'GET',
+            headers: {
+            'Content-Type': 'application/json',
+            'X-User-Timezone': userTimezone, // <-- Sends timezone to the backend
+            'lang':currentMeaningLanguage
+            }
+        });
+        const data = await res.json();
+        renderStudentComments(data);
+    }
 
     // Submit comment creation or operational revisions using the unified REST API route
-    function submitStudentComment() {
+    async function submitStudentComment() {
         const box = document.getElementById('studentInputBox');
         const textValue = box.value.trim();
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         if (!textValue) return;
-
-        if (currentEditingCommentId) {
-            // Execute Update payload transaction via standard PUT route mapping rules
-            fetch(`/api/comments/${currentEditingCommentId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: textValue })
-            })
-            .then(res => {
+        try {
+            if (currentEditingCommentId) {
+                // Execute Update payload transaction via standard PUT route mapping rules
+                const res = await fetch(`/api/comments/${currentEditingCommentId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: textValue, 'X-User-Timezone': userTimezone})
+                });
                 if (res.ok) {
-                    renderCommentsPane(currentActiveId);
+                    const data = await res.json();
+                    renderStudentComments(data.cdata);
                 } else {
                     alert("Modification operation rejected by server validation filters.");
                 }
-            });
-        } else {
-            // Execute standard Creation payload via POST endpoint routes
-            fetch('/api/comments', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    text: textValue,
-                    verse_id: currentActiveId
-                })
-            })
-            .then(res => {
+
+            } else {
+                // Execute standard Creation payload via POST endpoint routes
+                const res = await fetch('/api/comments', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        text: textValue,
+                        verse_id: currentActiveId,
+                        'X-User-Timezone': userTimezone
+                    })
+                });
                 if (res.ok) {
-                    box.value = '';
-                    renderCommentsPane(currentActiveId);
+                    const data = await res.json();
+                    renderStudentComments(data.cdata);
                 } else {
                     alert("Could not process commentary registration parameters.");
                 }
-            });
+            }
+        } catch (err) {
+            console.error("Comment submission error:", err);
         }
     }
 
@@ -985,7 +984,8 @@
         try {
             const res = await fetch(`/api/comments/${id}`, { method: 'DELETE' });
             if (res.ok) {
-              await  renderCommentsPane(currentActiveId);
+                const data = await res.json();
+                renderStudentComments(data.cdata);
             } else {
               alert('Purge request rejected by processing filter layers.');
             }

@@ -8,6 +8,8 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import (generate_password_hash, check_password_hash)
 from PIL import Image, ImageDraw, ImageFont
 from translate import dynamic_sanskrit_transliterate #customized function
+from .routes import get_student_comments
+from .admin import get_all_comments_admin
 
 user = Blueprint("user", __name__)
 
@@ -276,7 +278,9 @@ def post_new_comment():
     new_comment = Comment(text=data.get('text'), verse_id=int(data.get('verse_id')), student_id=session['user_id'])
     db.session.add(new_comment)
     db.session.commit()
-    return jsonify({"success": True})
+    user_tz_name = data.get('X-User-Timezone', 'UTC')
+    comments_data = get_student_comments(data.get('verse_id'), user_tz_name).get_json()
+    return jsonify({"success": True, "cdata": comments_data })
 
 @user.route('/api/comments/<int:cid>', methods=['PUT'])
 def edit_comment(cid):
@@ -286,7 +290,13 @@ def edit_comment(cid):
     data = request.get_json() or {}
     c.text = data.get('text')
     db.session.commit()
-    return jsonify({"success": True})
+    user_tz_name = data.get('X-User-Timezone', 'UTC')
+    if session.get('admin_logged_in'):
+        comments_data = get_all_comments_admin(user_tz_name).get_json()
+        return jsonify({"success": True, "cdata": comments_data})
+    else:
+        comments_data = get_student_comments(c.verse_id, user_tz_name).get_json()
+        return jsonify({"success": True, "cdata": comments_data})
 
 @user.route('/api/comments/<int:cid>', methods=['DELETE'])
 def delete_comment(cid):
@@ -295,8 +305,12 @@ def delete_comment(cid):
         return jsonify({"error": "Unauthorized Access Rule"}), 403
     db.session.delete(c)
     db.session.commit()
-    return jsonify({"success": True})
-
+    if session.get('admin_logged_in'):
+        comments_data = get_all_comments_admin().get_json()
+        return jsonify({"success": True, "cdata": comments_data})
+    else:
+        comments_data = get_student_comments(c.verse_id).get_json()
+        return jsonify({"success": True, "cdata": comments_data})
 
 CRON_TOKEN_MAIL = os.getenv('CRON_TOKEN_MAIL')
 @user.route('/trigger-daily-email', methods=['GET'])

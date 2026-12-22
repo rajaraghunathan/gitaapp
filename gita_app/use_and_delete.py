@@ -82,16 +82,16 @@ def db_operations ():
     return True
 
 def export_data ():
-    table = GlossaryFaq
-    col_name = 'chapter'
-    filter_criteria = '3'
-    try:
-        criteria = int(filter_criteria)
-    except ValueError:
-        criteria = filter_criteria
-    print(criteria)
-    # if hasattr(table, col_name):
-    #     verse = db.query(table).where(getattr(table, col_name) == filter_criteria).all()
+    table = Verse
+    verse = db.query(table).all()
+    for v in verse:
+        shloka = v.shlok.get('shloka')
+        translation_table = str.maketrans("०१२३४५६७८९", "0123456789")
+        translated = shloka.translate(translation_table)
+        v.shlok['shloka'] = translated
+        flag_modified(v,'shlok')
+    db.commit()
+
     # else:
     #     print(f"Error: {col_name} is not a valid column name on {table.__name__}")
     #     verse = []

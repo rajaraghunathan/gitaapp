@@ -1712,36 +1712,42 @@
             showToast(error.message, "danger");
         });
     }
-
-    function fetchGlobalComments() {
+    function renderGlobalComments (comments) {
+        const tbody = document.getElementById('adminCommentsTableBody');
+        tbody.innerHTML = '';
+        comments.forEach(c => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="Student: "><span class="fw-bold d-block text-dark">${c.student_name}</span><small class="text-muted">${c.student_email}</small></td>
+                <td data-label="Context: " class="font-monospace text-secondary">CH ${c.chapter} - V ${c.verse_number}</td>
+                <td data-label="Comments: "><p class="mb-0 small text-dark" style="max-width:380px;">${c.text}</p><small class="text-muted" style="font-size:0.7rem;"><i class="fa-regular fa-clock me-1"></i>${c.timestamp}</small></td>
+                <td data-label="Operations: " class="text-center">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-dark" onclick="openAdminCommentModal(${c.id}, \`${escapeString(c.text)}\`)"><i class="fa-solid fa-edit">edit</i></button>
+                        <button class="btn btn-outline-danger" onclick="deleteCommentEntry(${c.id})"><i class="fa-solid fa-trash-can">delete</i></button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    async function fetchGlobalComments() {
         const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        fetch('/api/comments/all',{
-            method: 'GET',
-            headers: {
-            'Content-Type': 'application/json',
-            'X-User-Timezone': userTimezone // <-- Sends timezone to the backend
-            }
-        })
-            .then(res => res.json())
-            .then(comments => {
-                const tbody = document.getElementById('adminCommentsTableBody');
-                tbody.innerHTML = '';
-                comments.forEach(c => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td data-label="Student: "><span class="fw-bold d-block text-dark">${c.student_name}</span><small class="text-muted">${c.student_email}</small></td>
-                        <td data-label="Context: " class="font-monospace text-secondary">CH ${c.chapter} - V ${c.verse_number}</td>
-                        <td data-label="Comments: "><p class="mb-0 small text-dark" style="max-width:380px;">${c.text}</p><small class="text-muted" style="font-size:0.7rem;"><i class="fa-regular fa-clock me-1"></i>${c.timestamp}</small></td>
-                        <td data-label="Operations: " class="text-center">
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-dark" onclick="openAdminCommentModal(${c.id}, \`${escapeString(c.text)}\`)"><i class="fa-solid fa-edit">edit</i></button>
-                                <button class="btn btn-outline-danger" onclick="deleteCommentEntry(${c.id})"><i class="fa-solid fa-trash-can">delete</i></button>
-                            </div>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
+        try {
+            const res = await fetch('/api/comments/all', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Timezone': userTimezone // <-- Sends timezone to the backend
+                }
             });
+            if (res.ok) {
+                const comments = await res.json();
+                renderGlobalComments(comments);
+            }
+        } catch (err) {
+            console.error("Data Fetch Error:", err);
+        }
     }
 
     function openAdminCommentModal(id, text) {
@@ -1750,20 +1756,20 @@
         new bootstrap.Modal(document.getElementById('adminEditCommentModal')).show();
     }
 
-    function submitAdminCommentUpdate() {
+    async function submitAdminCommentUpdate() {
         const id = document.getElementById('target_modifier_comment_id').value;
         const text = document.getElementById('target_modifier_comment_text').value;
-
-        fetch(`/api/comments/${id}`, {
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const res = await fetch(`/api/comments/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: text })
-        }).then(res => {
-            if (res.ok) {
-                bootstrap.Modal.getInstance(document.getElementById('adminEditCommentModal')).hide();
-                fetchGlobalComments();
-            }
+            body: JSON.stringify({ text: text, 'X-User-Timezone': userTimezone })
         });
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('adminEditCommentModal')).hide();
+            const data = await res.json();
+            renderGlobalComments(data.cdata);
+        }
     }
 
     async function deleteCommentEntry(id) {
@@ -1773,33 +1779,33 @@
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
         const res = await fetch(`/api/comments/${id}`, { method: 'DELETE' });
-        if (res.ok) {fetchGlobalComments();}
+        if (res.ok) {const data = await res.json(); renderGlobalComments(data.cdata);}
     }
-
-     function fetchStudentList() {
-        fetch('/api/students/all')
-            .then(res => res.json())
-            .then(students => {
-                const tbody = document.getElementById('studentsTableBody');
-                tbody.innerHTML = '';
-                students.forEach(s => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td data-label="Name: ">${s.name}</td>
-                        <td data-label="Email: ">${s.email}</td>
-                        <td data-label="Age: " class="text-center">${s.age}</td>
-                        <td data-label="Phone: ">${s.phone}</td>
-                        <td data-label="Sex:  class="text-center">${s.gender}</td>
-                        <td data-label="Last Verse Id: " class="text-center">${s.last_verse_id}</td>
-                        <td data-label="ACTION" class="text-center">
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-danger" onclick="deleteStudentEntry(${s.id})"><i class="fa-solid fa-trash-can">delete</i></button>
-                            </div>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            });
+    function renderStudentList (students) {
+        const tbody = document.getElementById('studentsTableBody');
+        tbody.innerHTML = '';
+        students.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="Name: ">${s.name}</td>
+                <td data-label="Email: ">${s.email}</td>
+                <td data-label="Age: " class="text-center">${s.age}</td>
+                <td data-label="Phone: ">${s.phone}</td>
+                <td data-label="Sex:  class="text-center">${s.gender}</td>
+                <td data-label="Last Verse Id: " class="text-center">${s.last_verse_id}</td>
+                <td data-label="ACTION" class="text-center">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-danger" onclick="deleteStudentEntry(${s.id})"><i class="fa-solid fa-trash-can">delete</i></button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    async function fetchStudentList() {
+        const res = await fetch('/api/students/all');
+        const students = await res.json();
+        renderStudentList (students);
     }
 
     async function deleteStudentEntry(id){
@@ -1809,7 +1815,7 @@
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
         const res = await fetch(`/api/students/${id}`, { method: 'DELETE' });
-        if (res.ok) {fetchStudentList();}
+        if (res.ok) {const data=await res.json(); renderStudentList(data.sdata)}
     }
 
     function escapeString(str) {
