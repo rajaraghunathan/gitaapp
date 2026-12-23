@@ -585,7 +585,6 @@
 <script>
     let bootstrapLangModalInstance = null;
     let globalActiveChapter = 1;
-    let selectedAuthorKey = null;
     let activeVerseId = null;
     let activeVerseChapterNum = null;
     let activeVerseNumber = null;
@@ -703,7 +702,7 @@
             showToast("Refresh the Page", "warning");
             return;
         }
-        const currentIdx = flattenedChapterList.findIndex(item => item.chapter == activeVerseChapterNum);
+        const currentIdx = flattenedChapterList.findIndex(item => item.chapter === activeVerseChapterNum);
 
         if (currentIdx === -1) return;
         const targetIdx = currentIdx + direction;
@@ -752,14 +751,14 @@
                 const lastChapter = `{{ chapter }}` || null;
                 const lastVerse = `{{ verse }}` || null;
                 const verseList = document.querySelectorAll('.verse-item')
-                if (lastVid && flattenedVerseList.some(item => item.id == lastVid)) {
+                if (lastVid && flattenedVerseList.some(item => item.id === lastVid)) {
                     verseList[lastVerse-1].click();
                     // loadVerseToForm(lastVid, lastChapter, lastVerse);
                 } else if (flattenedVerseList.length > 0) {
                     verseList[0].click();
                     // loadVerseToForm(flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
                 }
-                const idx = flattenedChapterList.findIndex(item => item.chapter == chapterNum);
+                const idx = flattenedChapterList.findIndex(item => item.chapter === chapterNum);
                 document.getElementById('chapter-prev-btn').disabled = (idx === 0);
                 document.getElementById('chapter-next-btn').disabled = (idx === flattenedChapterList.length - 1);
             });
@@ -801,7 +800,7 @@
         activeVerseNumber = parseInt(vn);
         document.getElementById("v-num").textContent = 'Verse: ' + vn
 
-        const idx = flattenedVerseList.findIndex(item => item.verse == vn);
+        const idx = flattenedVerseList.findIndex(item => item.verse === vn);
         document.getElementById('verse-prev-btn').disabled = (idx === 0);
         document.getElementById('verse-next-btn').disabled = (idx === flattenedVerseList.length - 1);
 
@@ -826,7 +825,7 @@
             showToast("Load the Verse First", "warning");
             return;
         }
-        const currentIdx = flattenedVerseList.findIndex(item => item.verse == activeVerseNumber);
+        const currentIdx = flattenedVerseList.findIndex(item => item.verse === activeVerseNumber);
         if (currentIdx === -1) return;
         const targetIdx = currentIdx + direction;
         if (targetIdx >= 0 && targetIdx < flattenedVerseList.length) {
@@ -1204,10 +1203,6 @@
         } else {
             document.getElementById('anvayam-table-body').appendChild(buildAnvayamRowMarkup('', ''));
         }
-    }
-
-    function addAllNewAnvayam() {
-
     }
 
     function buildAnvayamRowMarkup(saValue, enValue) {
@@ -1627,9 +1622,8 @@
         const row = document.getElementById(elementId);
         if (!row) return;
         const trigger = document.activeElement;
-        const title = `Confirm Delete ${elementId}`
-        const body = "This Action Can't be Undone"
-        const confirmed = await confirmDelete({title:title, triggerEl:trigger});
+        const body = `Confirm Delete ID:${elementId}. This Action Can not be Undone`;
+        const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
         row.remove();
     }
@@ -1791,7 +1785,7 @@
                 <td data-label="Email: ">${s.email}</td>
                 <td data-label="Age: " class="text-center">${s.age}</td>
                 <td data-label="Phone: ">${s.phone}</td>
-                <td data-label="Sex:  class="text-center">${s.gender}</td>
+                <td data-label="Sex: " class="text-center">${s.gender}</td>
                 <td data-label="Last Verse Id: " class="text-center">${s.last_verse_id}</td>
                 <td data-label="ACTION" class="text-center">
                     <div class="btn-group btn-group-sm">
@@ -2033,7 +2027,6 @@
         const trigger = document.activeElement;
         const question = document.querySelector(`[data-question-id="${quizId}"]`).querySelector('.question').textContent;
         const body = `Delete the Quiz-Id: ${quizId} <b>(${question})</b> from Database? This Action Cannot be Undone.`
-        const title = `Do you want to delete the quiz: ${quizId} ?`
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
         const index = quizData.findIndex(item => item.id === quizId);
@@ -2093,7 +2086,7 @@
         const lang = document.getElementById("select-glossary-lang").value;
         fetch(urlWithParams,{method: 'GET'}).then(res=>res.json()).then(glossary => {
             glossaryData = glossary;
-            const filteredGlossaryData = glossaryData.filter(g => lang in g.answer);
+            // const filteredGlossaryData = glossaryData.filter(g => lang in g.answer);
             const tbody = document.getElementById('glossaryTbody');
             tbody.innerHTML = '';
             glossaryData.forEach(item => {
@@ -2144,7 +2137,7 @@
         const ques = tr.querySelector(".glossq").innerHTML.trim();
         const ans = tr.querySelector(".glossa").innerHTML.trim();
         const lang = document.getElementById("select-glossary-lang").value;
-        if (ques === "" || ans == "") {
+        if (ques === "" || ans === "") {
             showToast("Word or Glossary is missing", "warning");
             return;
         }
@@ -2283,7 +2276,7 @@
         const ques = cleanRichText(tr.querySelector(".faqq").innerHTML);
         const ans = cleanRichText(tr.querySelector(".faqa").innerHTML);
         const lang = document.getElementById("select-faq-lang").value;
-        if (ques === "" || ans == "") {
+        if (ques === "" || ans === "") {
             showToast("Question or Answer is missing", "warning");
             return;
         }
@@ -2329,7 +2322,6 @@
             const ques = cleanRichText(tr.querySelector(".faqa").innerHTML);
             const ans = cleanRichText(tr.querySelector(".faqa").innerHTML);
             const lang = document.getElementById("select-faq-lang").value;
-            const filItem = faqData.filter(f => f.id === parseInt(id));
             let payload = {
                 id: parseInt(id),
                 action: 'delete',
@@ -2396,7 +2388,7 @@
         db.map(item=>{
             if (item.tableName === formPayload.table) {
                 formPayload['col_name'] = item.colName;
-                return
+                return;
             }
         })
         document.getElementById("db-pane-fieldset").disabled = true;
@@ -2539,7 +2531,7 @@
         let editContent = null;
         if (id === "field-description") {
             engContent = loadedMeaningLanguages["meaning"]["en"]["description"];
-            editContent = loadedMeaningLanguages["meaning"][langKeys[editLanguage]]["description"];;
+            editContent = loadedMeaningLanguages["meaning"][langKeys[editLanguage]]["description"];
         } else if (id === "anvayam-table-body") {
             engContent = loadedMeaningLanguages["meaning"]["en"]["anvayam"];
             editContent = loadedMeaningLanguages["meaning"][langKeys[editLanguage]]["anvayam"];

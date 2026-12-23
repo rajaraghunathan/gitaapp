@@ -413,7 +413,6 @@
     // let currentMeaningLanguage = null;
     let flattenedVerseList = [];
     let currentEditingCommentId = null;
-    let otherGlossary = [];
     // Global entry checkpoint tracking conditions to capture variables from back end
     let targetedId = `{{ verse_id }}` || null;
     let chapterId = `{{ c_num }}` || null;
@@ -514,7 +513,7 @@
 
                 // Evaluate entry checkpoint tracking conditions to maintain persistent bookmarks
                 const verseList = document.querySelectorAll('.verse-item')
-                if (targetedId && flattenedVerseList.some(item => item.id == targetedId)) {
+                if (targetedId && flattenedVerseList.some(item => item.id === targetedId)) {
                     const verseButton = verseList[verseId-1];
                     verseButton?.classList.add('active');
                     // verseButton.onclick = () => loadVerse(lastLang, targetedId, chapterId, verseId);
@@ -568,7 +567,6 @@
             document.getElementById('input_chapter').value = parseInt(ch);
             document.getElementById('input_verse_number').value = parseInt(vn);
 
-            const shlokaObj = verse.shlok;
             let htmlContent1 = "";
             let htmlContent2 = "";
             let src1 = "", src2 = "", src3 = "";
@@ -587,9 +585,10 @@
             verse.shlok.forEach((item) =>{
                 Object.entries(item).forEach(([key, val]) => {
                     if (val !== "") {
-                        htmlContent1 += `<li class="nav-item role="presentation">
-                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#${key}" type="button" role="tab">${key.toUpperCase()}</button>
-                          </li>`
+                        htmlContent1 +=
+                            `<li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#${key}" type="button" role="tab">${key.toUpperCase()}</button>
+                              </li>`
                          htmlContent2 += `
                           <div class="shloka-text tab-pane fade text-center" id="${key}" role="tabpanel">
                                ${key === 'shloka'
@@ -637,7 +636,7 @@
             activeVerseNumber = parseInt(vn);
             currentMeaningLanguage = lang;
 
-            const idx = flattenedVerseList.findIndex(item => item.verse == vn);
+            const idx = flattenedVerseList.findIndex(item => item.verse === vn);
             document.getElementById('verse-prev-btn').disabled = (idx === 0);
             document.getElementById('verse-next-btn').disabled = (idx === flattenedVerseList.length - 1);
 
@@ -674,6 +673,10 @@
         loadActiveChapterQuiz(activeVerseChapterNum);
         loadVerse (lang,id,ch,vn);
         fetchGlossary(); fetchFaq();
+        const allP = document.querySelectorAll('[class*="global-glossary"]');
+        allP.forEach(p=>{p.style.display = "none";})
+        const langP = document.querySelectorAll(`.global-glossary-${lang}`);
+        langP?.forEach(p=>{p.style.display = "block";});
     }
 
     function navigateToAdjacentVerse(direction) {
@@ -682,7 +685,7 @@
             showToast("Load the Verse First", "warning");
             return;
         }
-        const currentIdx = flattenedVerseList.findIndex(item => item.verse == activeVerseNumber);
+        const currentIdx = flattenedVerseList.findIndex(item => item.verse === activeVerseNumber);
         if (currentIdx === -1) return;
         const targetIdx = currentIdx + direction;
         if (targetIdx >= 0 && targetIdx < flattenedVerseList.length) {
@@ -727,7 +730,7 @@
             let counter = 1;
             Object.entries(YTData).map(([key, val]) => {
                 headerHtml += `
-                   <li class="nav-item role="presentation">
+                   <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="pill" data-bs-target="#y-link${counter}" type="button" role="tab">${key}</button>
                   </li>
                  `
@@ -744,7 +747,7 @@
             cardDiv.classList.add('card');
             const cardHeader = document.createElement('div');
             cardHeader.className ='card-header';
-            cardHeader.innerHTML = `<ul class=nav nav-pills card-header-pills" role="tablist">${headerHtml}</ul>`;
+            cardHeader.innerHTML = `<ul class="nav nav-pills card-header-pills" role="tablist">${headerHtml}</ul>`;
             const cardBody = document.createElement('div');
             cardBody.className = 'card-body tab-content p-1';
             cardBody.innerHTML = bodyHtml;
@@ -1003,37 +1006,6 @@
         return str.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/'/g, "\\'").replace(/"/g, '\\"');
     }
 
-    <!-- Built-in Sanskrit Text-To-Speech Pronunciation engine -->
-    function speakSanskritShloka(event) {
-        event.stopPropagation();
-        const shlokaText = event.target.nextElementSibling.innerText;
-        // const shlokaText = document.getElementById('input_shloka').innerText;
-        if (!shlokaText) return;
-        const language = {'en':'en-IN', 'ta':'ta-IN','te':'te-IN','sa':'hi-IN'}
-        // Uses the browser's built-in Speech Synthesis utility function call
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(shlokaText);
-        utterance.lang = 'hi-IN'; // Sets phonetic rules directly to standard Indian dialect accents
-
-        utterance.rate = 0.85;  // Slightly slower for clearer pronunciation
-        utterance.pitch = 1.0; // Standard pitch
-        utterance.volume = 1.0; // Max volume target
-
-        // 🔥 FIX 4: Chrome/Android garbage collection bug fix
-        // Keeps the object alive in memory until speaking concludes
-        window.currentUtterance = utterance;
-
-        utterance.onend = function() {
-            window.currentUtterance = null;
-        };
-
-        utterance.onerror = function(e) {
-            console.error("Speech Synthesis Error:", e.error);
-        };
-
-        window.speechSynthesis.speak(utterance);
-    }
-
     // Asynchronous Quiz Generator Engine
     function loadActiveChapterQuiz(ch) {
         document.getElementById("quizScore").style.display = "none"
@@ -1237,32 +1209,60 @@
         const lang = langKeys[selectedLang.trim()] || currentMeaningLanguage;
         const chapter = activeVerseChapterNum || 1;
         const gDiv = document.getElementById('glossaryDiv');
-        gDiv.innerHTML = 'Getting Glossary Details. Please Wait....';
-        fetch(`/api/student/glossary?lang=${lang}&chapter=${chapter}`)
-            .then(res => res.json())
+        lockDOM();
+        fetch(`/api/student/glossary?lang=${encodeURIComponent(lang)}&chapter=${encodeURIComponent(chapter)}`)
+            .then(res => res.ok ? res.json() : Promise.reject(new Error(`HTTP error: ${res.status}`)))
             .then(glossary => {
-                gDiv.innerHTML = ''
-                glossary.concat(otherGlossary).forEach(item => {
-                    const p = document.createElement('p');
-                    p.innerHTML = `
-                        <span class="fw-bold text-dark">${item.question['sa'] || item.question[lang]} / ${item.transliterated || item.question[lang]} - </span>
-                        <span class="text-secondary">${item.answer[lang] || item.answer['en']}</span>
-                    `;
-                    gDiv.appendChild(p);
-                });
-                document.getElementById('glossary-h5').innerText = 'Glossary: CH-' + chapter ;
-                filterGlossary()
-                unlockDOM();
-            })
+                gDiv.querySelectorAll(".glossary-chapter").forEach((p) => p.remove());
+                if (glossary.length > 0) {
+                    gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold chapter-glossary">---Glossary of this Chapter---</p>');
+                    const heading = gDiv.firstElementChild;
+                    const fragment = document.createDocumentFragment();
+                    glossary.forEach(item => {
+                        const p = document.createElement('p');
+                        p.className = 'glossary-chapter';
+                        p.innerHTML = `
+                            <span class="fw-bold text-dark">${item.question['sa'] || item.question[lang]} / ${item.transliterated || item.question[lang]} - </span>
+                            <span class="text-secondary">${item.answer[lang] || item.answer['en']}</span>
+                        `;
+                        fragment.appendChild(p);
+                    });
+                    heading.after(fragment);
+                    document.getElementById('glossary-h5').innerText = 'Glossary: CH-' + chapter;
+                    filterGlossary();
+                }
+            }).catch((err) => {
+              console.error("Failed to fetch glossary:", err);
+            }).finally(() => {
+              unlockDOM();
+            });
     }
 
-    function fetchGlobalGlossary() {
-        fetch('/api/student/other_glossary').then(res => res.json())
-            .then(glossary => {
-                otherGlossary = glossary;
-            })
+    async function fetchGlobalGlossary() {
+        const gDiv = document.getElementById('glossaryDiv');
+        gDiv.innerHTML = 'Getting Global Glossary Details. Please Wait....';
+        const res = await fetch('/api/student/other_glossary');
+        const otherGlossary = await res.json();
+        gDiv.innerHTML = '';
+        gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold glossary-global">---Global Glossaries---</p>');
+        otherGlossary.forEach(item => {
+            Object.entries(item.answer).forEach(([key, val]) => {
+                const p = document.createElement('p');
+                p.className = `global-glossary-${key}`;
+                p.innerHTML = `
+                    <span class="fw-bold text-dark">${item.question['sa']} / ${item.question[key]} - </span>
+                    <span class="text-secondary">${val}</span>
+                `;
+             gDiv.appendChild(p);
+            });
+        });
+        const allP = document.querySelectorAll('[class*="global-glossary"]');
+        allP.forEach((p)=>{p.style.display = "none";})
+        let lang = document.getElementById("lang-dropdown").textContent.trim();
+        lang = langKeys[lang];
+        const langP = document.querySelectorAll(`.global-glossary-${lang}`);
+        langP?.forEach((p)=>{p.style.display = "block";});
     }
-
     function filterGlossary() {
       // Get the search input value and convert it to lowercase for case-insensitive matching
       const input = document.getElementById("glossarySearch");
@@ -1271,39 +1271,19 @@
       // Get the table and all rows inside the tbody
       const gDiv = document.getElementById("glossaryDiv");
         if (!gDiv) return;
-      const rows = gDiv.querySelectorAll("p");
+      const langP = document.querySelectorAll(`.global-glossary-${currentMeaningLanguage}`);
+      const chapterP = gDiv.querySelectorAll(".glossary-chapter");
+      // const rows = gDiv.querySelectorAll("p");
+        const rows = [...langP, ...chapterP];
       rows.forEach(p=>{p.style.display = "none";})
         rows.forEach(p=>{
             const pText = p.textContent;
             if (pText.toLowerCase().indexOf(filter) > -1) {
-                p.style.display = ""; // Show row
+                p.style.display = "block"; // Show row
               } else {
                 p.style.display = "none"; // Hide row
               }
         })
-    }
-
-    function fetchFaqOld() {
-        const selectedLang = document.getElementById("lang-dropdown").innerText;
-        const lang = langKeys[selectedLang.trim()];
-        const chapter = activeVerseChapterNum || 1;
-        fetch(`/api/student/faq?lang=${lang}&chapter=${chapter}`)
-            .then(res => res.json())
-            .then(faq => {
-                const tbody = document.getElementById('faqTbody');
-                tbody.innerHTML = '';
-                faq.forEach(item => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td data-label="Chapter: "><span class="fw-bold text-dark">${item.chapter}</span></td>
-                        <td data-label="Verse: " class="text-secondary">${item.verse}</td>
-                        <td data-label="Question: ">${item.question[lang]}</td>
-                        <td data-label="Answer: ">${item.answer[lang]}</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-                document.getElementById('faq-h5').innerText = 'FAQs:- CHAPTER-' + chapter ;
-            })
     }
 
     function fetchFaq() {
@@ -1315,7 +1295,7 @@
             .then(faq => {
                 const faqDiv = document.getElementById('faqDiv');
                 if (faq.length === 0) {
-                    faqDiv.innerHTML = 'Sorry... The Requested FAQs are not available';
+                    faqDiv.innerHTML = 'Sorry... The Requested FAQs are not availabel';
                 } else {
                     faqDiv.innerHTML = '';
                 }
@@ -1367,13 +1347,13 @@
     clone.querySelectorAll("b, strong").forEach((el) => {
       const text = el.textContent.trim();
       if (text) {
-        el.replaceWith(`*${text}*`);
+        el.replaceWith(` *${text}* `);
       }
     });
     clone.querySelectorAll("i").forEach((el) => {
       const text = el.textContent.trim();
       if (text) {
-        el.replaceWith(`_${text}_`);
+        el.replaceWith(` _${text}_ `);
       } else {
         el.remove(); // Removes empty icon tags like <i class="bi bi-share"></i>
       }
@@ -1421,11 +1401,5 @@
     document.execCommand(command, false, null);
   }
 </script>
-
-
-
-
-
-
 
 {% endblock %}

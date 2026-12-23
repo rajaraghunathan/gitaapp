@@ -157,18 +157,6 @@ def some_function():
            db.commit()
            print(f'Database commited for {acharya}_{lang_code} updated: {len(update_ids)} records')
 
-
-   # data = []
-   # for record in records:
-   #     if record.sankara.get('sa'):
-   #         if 'did not comment' not in record.sankara['sa']:
-   #              data_item = {'id': record.id,
-   #                  'bhashyam': remove_non_printable_from_object(record.sankara.get('sa'))}
-   #              data.append(data_item)
-   # gita_sa_path = os.path.join(BASE_DIR, "json_translations", 'sankara_input.json')
-   # with open(gita_sa_path, "w", encoding="utf-8") as f:
-   #     json.dump(data, f, ensure_ascii=False, indent=4)
-
 if __name__ == '__main__':
     db_path = os.path.join(BASE_DIR, 'gita.db')
     engine = create_engine(f"sqlite:///{db_path}", echo=False)

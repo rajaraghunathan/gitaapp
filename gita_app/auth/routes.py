@@ -485,7 +485,7 @@ def get_faq():
 def get_other_glossary():
     if 'user_id' not in session:
         return jsonify({"error": "Login required"}), 401
-    input_file = os.path.join(BASE_DIR, "json using codes", "BG_Global_Glossary.json")
+    input_file = os.path.join(BASE_DIR, "json using codes", "BG_Global_Glossary_compiled.json")
     with open(input_file, mode='r', encoding='utf-8') as infile:
         rows = json.load(infile)
     return jsonify(rows)
