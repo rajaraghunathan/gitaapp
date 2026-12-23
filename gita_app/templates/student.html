@@ -254,21 +254,38 @@
                     </div>
 <!--                    <input type="text" id="glossarySearch" placeholder="Search Words..." onkeyup="filterGlossary()">-->
                 </div>
-                <div id="glossaryDiv" class="card-body overflow-y-auto" style="height: 60vh;">
-                    <table id="glossaryTable" class="table table-striped responsive-card-table">
-                        <thead class="table-warning">
-                          <tr>
-                             <th scope="col" style="width: 5%">Chapter</th>
-                              <th scope="col" style="width: 5%">Verse</th>
-                              <th scope="col" style="width: 15%">Word</th>
-                              <th scope="col" style="width: 15%">Language</th>
-                              <th scope="col" style="width: 60%">Glossary</th>
-                          </tr>
-                        </thead>
-                        <tbody id="glossaryTbody">
 
-                        </tbody>
-                    </table>
+                <div id="glossaryDiv" class="card-body overflow-y-auto" style="height: 60vh;">
+                    <div class="d-flex justify-content-between align-items-center my-2">
+                        <span class="fw-bold"><i class="text-info">CHAPTER GLOSSARY ENTRIES</i></span>
+<!--                        <button type="button" data-bs-toggle="collapse" data-bs-target="#chapterGlossaryDiv"><i class="fa-solid fa-angle-down"></i></button>-->
+                    </div>
+                    <div id="chapterGlossaryDiv">
+
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center my-2">
+                        <span class="fw-bold"><i class="text-info">GLOBAL GLOSSARY ENTRIES</i></span>
+<!--                        <button type="button" data-bs-toggle="collapse" data-bs-target="#globalGlossaryDiv"><i class="fa-solid fa-angle-down"></i></button>-->
+                    </div>
+                    <div id="globalGlossaryDiv">
+
+                    </div>
+
+
+<!--                    <table id="glossaryTable" class="table table-striped responsive-card-table">-->
+<!--                        <thead class="table-warning">-->
+<!--                          <tr>-->
+<!--                             <th scope="col" style="width: 5%">Chapter</th>-->
+<!--                              <th scope="col" style="width: 5%">Verse</th>-->
+<!--                              <th scope="col" style="width: 15%">Word</th>-->
+<!--                              <th scope="col" style="width: 15%">Language</th>-->
+<!--                              <th scope="col" style="width: 60%">Glossary</th>-->
+<!--                          </tr>-->
+<!--                        </thead>-->
+<!--                        <tbody id="glossaryTbody">-->
+
+<!--                        </tbody>-->
+<!--                    </table>-->
                 </div>
             </div>
         </div>
@@ -1208,16 +1225,19 @@
         const selectedLang = document.getElementById("lang-dropdown").innerText;
         const lang = langKeys[selectedLang.trim()] || currentMeaningLanguage;
         const chapter = activeVerseChapterNum || 1;
-        const gDiv = document.getElementById('glossaryDiv');
+        const gDiv = document.getElementById('chapterGlossaryDiv');
+        // const gDiv = document.getElementById('glossaryDiv');
         lockDOM();
         fetch(`/api/student/glossary?lang=${encodeURIComponent(lang)}&chapter=${encodeURIComponent(chapter)}`)
             .then(res => res.ok ? res.json() : Promise.reject(new Error(`HTTP error: ${res.status}`)))
             .then(glossary => {
-                gDiv.querySelectorAll(".glossary-chapter").forEach((p) => p.remove());
+                gDiv.innerHTML = "";
+                // gDiv.querySelectorAll(".glossary-chapter").forEach(p => p.remove());
+                // gDiv.querySelectorAll(".chapter-glossary").forEach(p => p.remove());
                 if (glossary.length > 0) {
-                    gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold chapter-glossary">---Glossary of this Chapter---</p>');
-                    const heading = gDiv.firstElementChild;
-                    const fragment = document.createDocumentFragment();
+                    // gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold chapter-glossary">---Glossary of this Chapter---</p>');
+                    // const heading = gDiv.firstElementChild;
+                    // const fragment = document.createDocumentFragment();
                     glossary.forEach(item => {
                         const p = document.createElement('p');
                         p.className = 'glossary-chapter';
@@ -1225,9 +1245,10 @@
                             <span class="fw-bold text-dark">${item.question['sa'] || item.question[lang]} / ${item.transliterated || item.question[lang]} - </span>
                             <span class="text-secondary">${item.answer[lang] || item.answer['en']}</span>
                         `;
-                        fragment.appendChild(p);
+                        // fragment.appendChild(p);
+                        gDiv.append(p);
                     });
-                    heading.after(fragment);
+                    // heading.after(fragment);
                     document.getElementById('glossary-h5').innerText = 'Glossary: CH-' + chapter;
                     filterGlossary();
                 }
@@ -1239,12 +1260,13 @@
     }
 
     async function fetchGlobalGlossary() {
-        const gDiv = document.getElementById('glossaryDiv');
+        // const gDiv = document.getElementById('glossaryDiv');
+        const gDiv = document.getElementById('globalGlossaryDiv');
         gDiv.innerHTML = 'Getting Global Glossary Details. Please Wait....';
         const res = await fetch('/api/student/other_glossary');
         const otherGlossary = await res.json();
         gDiv.innerHTML = '';
-        gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold glossary-global">---Global Glossaries---</p>');
+        // gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold glossary-global">---Global Glossaries---</p>');
         otherGlossary.forEach(item => {
             Object.entries(item.answer).forEach(([key, val]) => {
                 const p = document.createElement('p');
@@ -1332,9 +1354,6 @@
     }
 
 </script>
-
-
-
 
 <script>
   // Helper function to convert HTML tags into plain text with WhatsApp formatting

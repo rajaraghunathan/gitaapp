@@ -1,5 +1,5 @@
 import os, json, io, csv, time
-
+from pathlib import Path
 from flask import Blueprint, jsonify, request,flash, redirect, url_for, session, render_template, make_response
 from database import db
 from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
@@ -16,8 +16,8 @@ admin = Blueprint("admin", __name__)
 
 ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD')
 ADMIN_EMAIL = os.getenv('ADMIN_EMAIL')
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__)) #Current File Directory
-BASE_DIR = os.path.dirname(CURRENT_DIR) #One Level Up to Next Directory
+CURRENT_DIR = Path(__file__).resolve().parent  # Current File Directory
+BASE_DIR = CURRENT_DIR.parent # One Level Up
 
 # --- HTML TEMPLATE ROUTING RENDERERS ---
 

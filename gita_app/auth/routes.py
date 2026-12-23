@@ -1,4 +1,5 @@
 import os, json, random, re, csv
+from pathlib import Path
 from flask import Blueprint, jsonify, request, session, url_for
 from database import db
 from models import Student, Verse, Comment, AcharyaComment, QuizQuestion, QuizScore, QuizQuestionTamil, GlossaryFaq
@@ -11,8 +12,8 @@ from sqlalchemy.orm.attributes import flag_modified
 routes = Blueprint("routes", __name__)
 
 # Define path for the local cache file
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__)) #Current File Directory
-BASE_DIR = os.path.dirname(CURRENT_DIR) #One Level Up to Next Directory
+CURRENT_DIR = Path(__file__).resolve().parent  # Current File Directory
+BASE_DIR = CURRENT_DIR.parent # One Level Up
 ACHARYA_DRIVE_FILE_ID = '13yHOQYEK7XNySo0nHE8zk0-d-csWxxQ8'
 MEANING_DRIVE_FILE_ID = '10uBr8FZycvzmb3cAZzByToOq1IBt9nde'
 
