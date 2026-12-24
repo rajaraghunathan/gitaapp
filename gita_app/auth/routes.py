@@ -90,8 +90,8 @@ def get_single_verse_user():
     if 'user_id' in session:
         chapter_number = request.args.get('chapter', type=int)
         verse_number = request.args.get('verse', type=int)
-
         lang = request.args.get('language', 'en')
+
         if not lang: return jsonify({"error": "Missing lang parameter"}), 400
 
         verse = (db.session.query(Verse)
@@ -120,12 +120,17 @@ def get_single_verse_user():
             # Keep ONLY the requested language inside the meaning dictionary
             v_dict["meaning"] = {lang: v_dict["meaning"][lang]}
             v_dict["translated"] = "no"
-            return jsonify(v_dict)
         else:
             v_dict["meaning"] = {'en': v_dict["meaning"]['en']}
             v_dict["translated"] = "no"
-            return v_dict
-
+        params = {'chapter':chapter_number, 'verse': verse_number, 'language': lang}
+        acharya_comment = get_acharya_comment_student(params).get_json()
+        user_tz_name = request.headers.get('X-User-Timezone', 'UTC')
+        comments_data = get_student_comments(verse.id, user_tz_name).get_json()
+        # glossary_data = get_glossary(params).get_json()
+        # faq_data = get_faq(params).get_json()
+        data={'verse': v_dict, 'acharya': acharya_comment, 'comments':comments_data} #'glossary': glossary_data, 'faq': faq_data}
+        return jsonify(data)
         # CASE B: Check local JSON file cache and if not Perform Tranlsation
         cache_key = f"{chapter_number}_{verse_number}_{lang}"
         translated_dict = safe_translate_description_and_anvayam(cache_key, v_dict, lang)
@@ -225,13 +230,17 @@ def safe_translate_acharya_comments(temp_dict, target_lang, ch, vs):
     return temp_dict
 
 @routes.route('/api/acharya/student', methods=['GET'])
-def get_acharya_comment_student():
+def get_acharya_comment_student(params: dict=None):
     if 'user_id' not in session:
         return jsonify({"error": "Unauthorized"}), 403
-
-    chapter_number = request.args.get('chapter', type=int)
-    verse_number = request.args.get('verse', type=int)
-    lang = request.args.get('language')
+    if params and type(params) is dict:
+        chapter_number = params.get('chapter', 1)
+        verse_number = params.get('verse', 1)
+        lang = params.get('language')
+    else:
+        chapter_number = request.args.get('chapter', type=int)
+        verse_number = request.args.get('verse', type=int)
+        lang = request.args.get('language')
 
     result = (db.session.query(AcharyaComment).where(
         AcharyaComment.chapter_number == chapter_number,
@@ -446,11 +455,15 @@ def get_student_progress():
     })
 
 @routes.route('/api/student/glossary', methods=['GET'])
-def get_glossary():
+def get_glossary(params: dict=None):
     if 'user_id' not in session:
         return jsonify({"error": "Login required"}), 401
-    lang = request.args.get('lang', 'en')
-    chapter = request.args.get('chapter', type=int)
+    if params and type(params) is dict:
+        lang = params.get('language', 'en')
+        chapter = params.get('chapter')
+    else:
+        lang = request.args.get('lang', 'en')
+        chapter = request.args.get('chapter', type=int)
     table = GlossaryFaq
     glossary = db.session.query(table).where(table.chapter == chapter, db.func.json_type(table.answer, f'$.{lang}').is_not(None),
                                      table.type == 'glossary').order_by(table.id).all()
@@ -467,11 +480,15 @@ def get_glossary():
     return jsonify(glossary_list)
 
 @routes.route('/api/student/faq', methods=['GET'])
-def get_faq():
+def get_faq(params: dict=None):
     if 'user_id' not in session:
         return jsonify({"error": "Login required"}), 401
-    lang = request.args.get('lang', 'en')
-    chapter = request.args.get('chapter', type=int)
+    if params and type(params) is dict:
+        lang = params.get('language', 'en')
+        chapter = params.get('chapter', 1)
+    else:
+        lang = request.args.get('lang', 'en')
+        chapter = request.args.get('chapter', type=int)
     table = GlossaryFaq
     faq = db.session.query(table).where(table.chapter == chapter, db.func.json_type(table.question, f'$.{lang}').is_not(None),
                                      table.type == 'faq').order_by(table.verse).all()
@@ -489,4 +506,6 @@ def get_other_glossary():
     input_file = os.path.join(BASE_DIR, "json using codes", "BG_Global_Glossary_compiled.json")
     with open(input_file, mode='r', encoding='utf-8') as infile:
         rows = json.load(infile)
+    for row in rows:
+        [row.pop(k, None) for k in ('id', 'chapter', 'verse', 'type')]
     return jsonify(rows)

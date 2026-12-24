@@ -263,9 +263,9 @@
                     <div id="chapterGlossaryDiv">
 
                     </div>
-                    <div class="d-flex justify-content-between align-items-center my-2">
+                    <div class="my-2">
                         <span class="fw-bold"><i class="text-info">GLOBAL GLOSSARY ENTRIES</i></span>
-<!--                        <button type="button" data-bs-toggle="collapse" data-bs-target="#globalGlossaryDiv"><i class="fa-solid fa-angle-down"></i></button>-->
+                        <button type="button" class="fw-bold px-2" data-bs-toggle="collapse" data-bs-target="#globalGlossaryDiv"><i class="text-danger">Expand^</i></button>
                     </div>
                     <div id="globalGlossaryDiv">
 
@@ -439,6 +439,7 @@
     let activeVerseChapterNum = chapterId;
     let activeVerseNumber = verseId;
     let currentMeaningLanguage = lastLang;
+    let globalGlossaryData = [];
 
 
     const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit', 'hi': 'Hindi', 'te': 'Telugu'}
@@ -561,8 +562,12 @@
         currentActiveId = parseInt(id);
         document.getElementById('inputActionArea').style.display = 'block';
         lockDOM();
-        const url = `/api/singleverse?chapter=${ch}&verse=${vn}&language=${lang}`;
-        fetch(url).then(res => {
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const url = `/api/singleverse?chapter=${encodeURIComponent(ch)}&verse=${encodeURIComponent(vn)}&language=${encodeURIComponent(lang)}`;
+        fetch(url,{
+            method: 'GET',
+            headers: {'X-User-Timezone': userTimezone}
+        }).then(res => {
             if (res.status === 403) {
                 localStorage.clear();
                 sessionStorage.clear();
@@ -571,10 +576,14 @@
                 throw new Error("Unauthorized access (403)");
             }
             if (!res.ok) {
-              throw new Error(`HTTP error! status: ${res.status}`);
+                // Log the exact error message from your backend
+                return res.json().then(err => { throw new Error(JSON.stringify(err)); });
             }
             return res.json();
-        }).then(verse => {
+        }).then(data => {
+            const verse = data.verse;
+            const acharya = data.acharya;
+            const studentComments = data.comments;
             const listButton = document.getElementById("verse-list-button");
             listButton.innerHTML = `${verse.chapter_number}.${verse.verse_number} ${verse.shlok[0].shloka}`;
 
@@ -663,14 +672,12 @@
             const initialLang = keys.length > 0 ? keys[0] : null;
             loadMeaningLanguageContext(initialLang);
             // Loads the Acharya Commentary Block
-            loadCommentaryForAuthor(lang);
+            loadCommentaryForAuthor(lang, acharya);
             // Loads Student Comment Block
-            getStudentComments(id);
-
+            // getStudentComments(id);
+            renderStudentComments(studentComments)
         }).catch(err => console.error("Error retrieving verse details:", err))
-        .finally(() => {
-            unlockDOM();
-        });
+        .finally(() => {unlockDOM();});
 
     }
 
@@ -690,10 +697,13 @@
         loadActiveChapterQuiz(activeVerseChapterNum);
         loadVerse (lang,id,ch,vn);
         fetchGlossary(); fetchFaq();
-        const allP = document.querySelectorAll('[class*="global-glossary"]');
-        allP.forEach(p=>{p.style.display = "none";})
-        const langP = document.querySelectorAll(`.global-glossary-${lang}`);
-        langP?.forEach(p=>{p.style.display = "block";});
+        document.getElementById('globalGlossaryDiv').innerHTML = "";
+        document.getElementById('globalGlossaryDiv').classList.remove("show");
+        isGlobalGlossaryRendered = false;
+        // const allP = document.querySelectorAll('[class*="global-glossary"]');
+        // allP.forEach((p)=>{
+        //     p.style.display = p.classList.contains(lang) ? "block" : "none";
+        // })
     }
 
     function navigateToAdjacentVerse(direction) {
@@ -811,7 +821,7 @@
         document.querySelectorAll('.acharya-div').forEach(item => item.textContent = "");
     }
 
-    function loadCommentaryForAuthor(lang) {
+    function loadCommentaryForAuthorOld(lang) {
         if (!activeVerseChapterNum || !activeVerseNumber) {
             alert("Please select or load a Verse from the records matrix first before editing commentaries.");
             return;
@@ -842,6 +852,30 @@
         .finally(() => {
             unlockDOM();
         });
+    }
+    function loadCommentaryForAuthor(lang, acharya) {
+        if (!activeVerseChapterNum || !activeVerseNumber) {
+            alert("Please select or load a Verse from the records matrix first before editing commentaries.");
+            return;
+        }
+        document.querySelectorAll('.acharya-div').forEach(item =>
+            item.textContent = "Getting Commentary from Server..."
+        );
+        const data = acharya;
+        resetCommentaryWorkspace()
+        document.querySelectorAll('.acharya-div').forEach((item, idx) => {
+            const author = data[item.id]['author'];
+            const status = data[item.id]['lang status'];
+            const acharyaText = data[item.id][lang];
+            let language = langVals[lang];
+            if (status === "No Translation") { language = langVals["en"]}
+            const html1 = `<span class="fw-bold">${author}: (${language}-${status})</span><br><br>`;
+            const student =  "{{ student.email }}";
+            const html2 = `<div ${student === "raja.raghunathan@gmail.com" ?`contenteditable="true"`: ''} class="${status}">${acharyaText}</div>`;
+            // let html2 = `<p class="${status}">${acharyaText}</p>`;
+            const container = document.getElementById(item.id);
+            container.innerHTML = html1 + html2;
+        })
     }
     function updateAcharya () {
         const divEl = document.querySelector(".acharya-div.active");
@@ -1226,18 +1260,12 @@
         const lang = langKeys[selectedLang.trim()] || currentMeaningLanguage;
         const chapter = activeVerseChapterNum || 1;
         const gDiv = document.getElementById('chapterGlossaryDiv');
-        // const gDiv = document.getElementById('glossaryDiv');
         lockDOM();
         fetch(`/api/student/glossary?lang=${encodeURIComponent(lang)}&chapter=${encodeURIComponent(chapter)}`)
             .then(res => res.ok ? res.json() : Promise.reject(new Error(`HTTP error: ${res.status}`)))
             .then(glossary => {
                 gDiv.innerHTML = "";
-                // gDiv.querySelectorAll(".glossary-chapter").forEach(p => p.remove());
-                // gDiv.querySelectorAll(".chapter-glossary").forEach(p => p.remove());
                 if (glossary.length > 0) {
-                    // gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold chapter-glossary">---Glossary of this Chapter---</p>');
-                    // const heading = gDiv.firstElementChild;
-                    // const fragment = document.createDocumentFragment();
                     glossary.forEach(item => {
                         const p = document.createElement('p');
                         p.className = 'glossary-chapter';
@@ -1250,8 +1278,10 @@
                     });
                     // heading.after(fragment);
                     document.getElementById('glossary-h5').innerText = 'Glossary: CH-' + chapter;
-                    filterGlossary();
+                } else {
+                    gDiv.innerHTML = "Chapter Glossary Entries Unavailable...";
                 }
+                filterGlossary();
             }).catch((err) => {
               console.error("Failed to fetch glossary:", err);
             }).finally(() => {
@@ -1259,31 +1289,37 @@
             });
     }
 
-    async function fetchGlobalGlossary() {
-        // const gDiv = document.getElementById('glossaryDiv');
-        const gDiv = document.getElementById('globalGlossaryDiv');
-        gDiv.innerHTML = 'Getting Global Glossary Details. Please Wait....';
-        const res = await fetch('/api/student/other_glossary');
-        const otherGlossary = await res.json();
-        gDiv.innerHTML = '';
-        // gDiv.insertAdjacentHTML('afterbegin', '<p class="fw-bold glossary-global">---Global Glossaries---</p>');
-        otherGlossary.forEach(item => {
+    const glGlcollapseEl = document.getElementById('globalGlossaryDiv');
+    let isGlobalGlossaryRendered = false;
+    glGlcollapseEl.addEventListener('show.bs.collapse', () => {
+        if (isGlobalGlossaryRendered) return;
+        glGlcollapseEl.innerHTML = 'Getting Global Glossary Details. Please Wait....';
+        const fragment = document.createDocumentFragment();
+        let lang = document.getElementById("lang-dropdown").textContent.trim();
+        lang = langKeys[lang];
+        const filteredList = globalGlossaryData.map(item => ({
+            question: {sa: item.question.sa, [lang]: item.question[lang]},
+            answer: {[lang]: item.answer[lang]}
+        }));
+        filteredList.forEach(item => {
             Object.entries(item.answer).forEach(([key, val]) => {
                 const p = document.createElement('p');
-                p.className = `global-glossary-${key}`;
+                p.classList.add('global-glossary', key)
                 p.innerHTML = `
                     <span class="fw-bold text-dark">${item.question['sa']} / ${item.question[key]} - </span>
                     <span class="text-secondary">${val}</span>
                 `;
-             gDiv.appendChild(p);
+             fragment.appendChild(p);
             });
         });
-        const allP = document.querySelectorAll('[class*="global-glossary"]');
-        allP.forEach((p)=>{p.style.display = "none";})
-        let lang = document.getElementById("lang-dropdown").textContent.trim();
-        lang = langKeys[lang];
-        const langP = document.querySelectorAll(`.global-glossary-${lang}`);
-        langP?.forEach((p)=>{p.style.display = "block";});
+        glGlcollapseEl.innerHTML = '';
+        glGlcollapseEl.appendChild(fragment);
+        isGlobalGlossaryRendered = true;
+    });
+
+    async function fetchGlobalGlossary() {
+        const res = await fetch('/api/student/other_glossary');
+        globalGlossaryData = await res.json();
     }
     function filterGlossary() {
       // Get the search input value and convert it to lowercase for case-insensitive matching
@@ -1293,7 +1329,8 @@
       // Get the table and all rows inside the tbody
       const gDiv = document.getElementById("glossaryDiv");
         if (!gDiv) return;
-      const langP = document.querySelectorAll(`.global-glossary-${currentMeaningLanguage}`);
+        // const allP = document.querySelectorAll('[class*="global-glossary"]');
+      const langP = document.querySelectorAll(`.global-glossary, .${currentMeaningLanguage}`);
       const chapterP = gDiv.querySelectorAll(".glossary-chapter");
       // const rows = gDiv.querySelectorAll("p");
         const rows = [...langP, ...chapterP];

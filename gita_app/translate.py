@@ -138,9 +138,10 @@ def batch_translate_list_azure(texts, source='en', target='ta', max_retries=3):
 
             # Handle 429 Rate Limit gracefully using Azure's Retry-After header
             if response.status_code == 429:
-                wait_time = int(response.headers.get("Retry-After", 15))
-                print(f"Rate limit (429) hit. Waiting {wait_time}s before retry {attempt + 1}/{max_retries}...")
-                time.sleep(wait_time)
+                retry_after  = response.headers.get("Retry-After")
+                wait_seconds = int(retry_after) if (retry_after and retry_after.isdigit()) else 61
+                print(f"Rate limit (429) hit. Waiting {wait_seconds}s before retry {attempt + 1}/{max_retries}...")
+                time.sleep(wait_seconds)
                 continue
 
             response.raise_for_status()

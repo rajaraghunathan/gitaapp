@@ -1,12 +1,12 @@
 # Helper File to Inject the YouTube link
-import os, csv, ast, json, requests
+import os, csv, ast, json, requests, copy
 
 from sqlalchemy import create_engine, text, Table, MetaData, func
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
 from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
 
-from translate import batch_translate_list_azure, dynamic_sanskrit_transliterate, remove_non_printable_from_object
+from translate import batch_translate_list_azure, translate_large_list_azure, dynamic_sanskrit_transliterate, remove_non_printable_from_object
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -43,42 +43,42 @@ def yt_inject_db():
 def db_operations ():
     table = GlossaryFaq
     chapter_num = 18
-    glossary = db.query(table).where(table.chapter == chapter_num,
-                                             table.type == 'glossary').order_by(table.id).all()
+    lang = 'hi'
+    out_file = os.path.join(BASE_DIR, "json using codes", f"Glossary_Chapter.json")
+    with open(out_file, "r", encoding="utf-8") as f:
+        base_file = json.load(f)
+    glossary = db.query(table).where(table.type == 'glossary').order_by(table.id).all()
     db_data = [{
         k: v for k, v in q.__dict__.items() if not k.startswith('_')
     } for q in glossary]
-    print(len(glossary), db_data[:2])
-
-    ids = []
-    answers = []
-    for g in glossary:
-        ids.append(g.id)
-        answers.append(g.answer.get('en', ''))
-
-    ans_ta, is_true = batch_translate_list_azure(answers, 'en', 'ta')
-    # ans_ta = batch_translate_mymemory(answers)
-    if len(ans_ta) == 0:
-        print('Translation Error')
-        return None
+    print(len(glossary), db_data[:1])
     glossary_map = {item.id: item for item in glossary}
     updated_ids = []
-    for idx, ta in enumerate(ans_ta):
-        record = glossary_map.get(ids[idx])
+    is_modified = False
+    for idh, item in enumerate(base_file):
+        idx = item.get('id')
+        record = glossary_map.get(idx)
         if record:
-            record.answer['ta'] = ta
-            flag_modified(record,'answer')
-            if isinstance(record.question, dict) and 'en' in record.question:
-                updated_q = dict(record.question)
-                updated_q['sa'] = updated_q.pop('en')
-                record.question = updated_q
-            updated_ids.append(ids[idx])
+            if not record.answer.get('ta'):
+                record.answer['ta'] = item['answer']['ta']
+                is_modified = True
+            if not record.answer.get('te'):
+                record.answer['te'] = item['answer']['te']
+                is_modified = True
+            if not record.answer.get('hi'):
+                record.answer['hi'] = item['answer']['hi']
+                is_modified = True
+            if is_modified:
+                flag_modified(record,'answer')
+                updated_ids.append(idx)
+            else:
+                is_modified = False
         else:
-            print(f"ID not found in DB: {ids[idx]}")
+            is_modified = False
+            print(f"ID not found in DB: {idx}")
     if updated_ids:
         print(f"Updated {len(updated_ids)} records:")
         db.commit()
-
     return True
 
 def export_data ():
@@ -167,8 +167,8 @@ if __name__ == '__main__':
 
     with SessionLocal() as db:
         try:
-            some_function()
-            # db_operations()
+            # some_function()
+            db_operations()
             # yt_inject_db()
             # export_data()
             # merge_data()
