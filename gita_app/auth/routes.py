@@ -91,7 +91,7 @@ def get_single_verse_user():
         chapter_number = request.args.get('chapter', type=int)
         verse_number = request.args.get('verse', type=int)
         lang = request.args.get('language', 'en')
-
+        session['language'] = lang
         if not lang: return jsonify({"error": "Missing lang parameter"}), 400
 
         verse = (db.session.query(Verse)
@@ -143,7 +143,7 @@ def get_student_comments(vid, utc=None):
     if 'user_id' not in session: return jsonify({"error": "Unauthorized"}), 401
     user_tz_name = request.headers.get('X-User-Timezone', 'UTC')
     language = request.headers.get('lang', 'en')
-    session['language'] = language
+    # session['language'] = language
     if utc:
         user_zone = ZoneInfo(utc)
     else:

@@ -431,20 +431,18 @@
     let flattenedVerseList = [];
     let currentEditingCommentId = null;
     // Global entry checkpoint tracking conditions to capture variables from back end
-    let targetedId = `{{ verse_id }}` || null;
-    let chapterId = `{{ c_num }}` || null;
-    let verseId = `{{ v_num }}` || null;
-    let lastLang = `{{ language }}` || "en";
+    let targetedId = parseInt(`{{ verse_id }}`) || null;
+    let chapterId = parseInt(`{{ c_num }}`) || null;
+    let verseId = parseInt(`{{ v_num }}`) || null;
+    let lastLang = parseInt(`{{ language }}`) || "en";
     let currentActiveId = targetedId; //Active Verse id
     let activeVerseChapterNum = chapterId;
     let activeVerseNumber = verseId;
     let currentMeaningLanguage = lastLang;
     let globalGlossaryData = [];
 
-
     const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit', 'hi': 'Hindi', 'te': 'Telugu'}
     const langKeys = {'English': 'en', 'Tamil': 'ta', 'Sanskrit': 'sa', 'Hindi': 'hi', 'Telugu': 'te'}
-
 
     document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("lang-dropdown").innerText = langVals[currentMeaningLanguage]
@@ -531,7 +529,8 @@
 
                 // Evaluate entry checkpoint tracking conditions to maintain persistent bookmarks
                 const verseList = document.querySelectorAll('.verse-item')
-                if (targetedId && flattenedVerseList.some(item => item.id === targetedId)) {
+                const exists = flattenedVerseList.some(item => item.id === targetedId);
+                if (targetedId && exists) {
                     const verseButton = verseList[verseId-1];
                     verseButton?.classList.add('active');
                     // verseButton.onclick = () => loadVerse(lastLang, targetedId, chapterId, verseId);
@@ -547,6 +546,7 @@
                     // verseButton.onclick = () => loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
                     // verseButton.click();
                     loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
+                    console.log('middle-2', Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse)
                     loadActiveChapterQuiz(flattenedVerseList[0].chapter);
                 }
                 fetchGlossary(); fetchFaq();

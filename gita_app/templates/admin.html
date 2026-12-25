@@ -681,7 +681,7 @@
             listContainer.appendChild(li);
             flattenedChapterList.push({ chapter: list })
         });
-        const lastChapter = `{{ chapter }}` || null;
+        const lastChapter = parseInt(`{{ chapter }}`) || null;
         const chapters = listContainer.querySelectorAll('.chapter-item');
         if (lastChapter) {
             chapters[lastChapter-1].click();
@@ -742,16 +742,21 @@
                     listContainer.appendChild(li);
                     flattenedVerseList.push({ id: v.id, chapter: v.chapter_number, verse: v.verse_number })
                 });
-                const lastVid = `{{ vid }}` || null;
-                const lastChapter = `{{ chapter }}` || null;
-                const lastVerse = `{{ verse }}` || null;
+                const lastVid = parseInt(`{{ vid }}`) || null;
+                const lastChapter = parseInt(`{{ chapter }}`) || null;
+                const lastVerse = parseInt(`{{ verse }}`) || null;
+                console.log(parseInt(`{{ vid }}`), lastChapter, lastVerse)
                 const verseList = document.querySelectorAll('.verse-item')
                 if (lastVid && flattenedVerseList.some(item => item.id === lastVid)) {
-                    verseList[lastVerse-1].click();
-                    // loadVerseToForm(lastVid, lastChapter, lastVerse);
+                    const verseButton = verseList[lastVerse-1];
+                    verseButton?.classList.add('active');
+                    // verseList[lastVerse-1].click();
+                    loadVerseToForm(lastVid, lastChapter, lastVerse);
                 } else if (flattenedVerseList.length > 0) {
-                    verseList[0].click();
-                    // loadVerseToForm(flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
+                    const verseButton = verseList[0];
+                    verseButton?.classList.add('active');
+                    // verseList[0].click();
+                    loadVerseToForm(flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
                 }
                 const idx = flattenedChapterList.findIndex(item => item.chapter === chapterNum);
                 document.getElementById('chapter-prev-btn').disabled = (idx === 0);
