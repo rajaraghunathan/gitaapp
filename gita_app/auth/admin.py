@@ -1,6 +1,8 @@
 import os, json, io, csv, time
 from pathlib import Path
 from flask import Blueprint, jsonify, request,flash, redirect, url_for, session, render_template, make_response
+from sqlalchemy.orm.attributes import flag_modified
+
 from database import db
 from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
 from zoneinfo import ZoneInfo
@@ -127,6 +129,7 @@ def update_commentaries():
     try:
         chapter_number = int(payload.get('chapter_number'))
         verse_number = int(payload.get('verse_number'))
+        lang = payload.get('language')
     except (ValueError, TypeError):
         return jsonify({"error": "Invalid chapter or verse number format"}), 400
 
@@ -153,19 +156,49 @@ def update_commentaries():
     # 4. Compare both dictionaries
     # Fast equality check for dictionaries in Python
     cleaned_commentary = remove_non_printable_from_object(commentaries)
-    if current_db_dict == cleaned_commentary:
+    if not current_db_dict.get(lang):
+        return jsonify({"success": False, "message": f"{acharya} record not found for the Language-{lang}"}), 200
+    if current_db_dict.get(lang) == cleaned_commentary.get(lang):
         return jsonify({"status": "similar", "message": "No changes detected. Data is identical."}), 200
 
     # 5. Inject/Update the database if they are not similar
     try:
         # Assigning a new dict or modifying a MutableDict flags it as dirty for SQLAlchemy
-        setattr(record, acharya, cleaned_commentary)
+        # setattr(record, acharya, cleaned_commentary)
+        current_db_dict[lang] = cleaned_commentary[lang]
+        flag_modified(record, acharya)
         db.session.commit()
-        return jsonify({"success": True, "message": "Database updated successfully."}), 200
+        return jsonify({"success": True, "message": "Database updated successfully.",
+                        'comment': cleaned_commentary[lang]}), 200
 
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": "Database update failed", "details": str(e)}), 500
+
+
+@admin.route('/api/admin/commentary/delete', methods=['POST'])
+def delete_admin_acharya_language():
+    if not session.get('admin_logged_in'):
+        return jsonify({"error": "Unauthorized"}), 403
+
+    payload = request.get_json()
+    chapter_number = int(payload.get('chapter_number'))
+    verse_number = int(payload.get('verse_number'))
+    lang = payload.get('language')
+    acharya = payload.get('acharya')
+    record = (db.session.query(AcharyaComment)
+              .filter(
+        AcharyaComment.chapter_number == chapter_number,
+        AcharyaComment.verse_number == verse_number
+    ).first())
+    current_db_dict = getattr(record, acharya)
+    if not current_db_dict.get(lang):
+        return jsonify({"success": False, "message": f"{acharya} record not found for the Language-{lang}"}), 200
+    else:
+        current_db_dict.pop(lang)
+        flag_modified(record, acharya)
+        db.session.commit()
+    return jsonify({"success": True, "message": "Language Deleted From DB"}), 200
 
 @admin.route('/api/comments/all', methods=['GET'])
 def get_all_comments_admin(utc=None):

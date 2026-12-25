@@ -41,12 +41,14 @@ def yt_inject_db():
             print('**' * 30)
 
 def db_operations ():
+    base_file = []
+    if not base_file:
+        print('Exiting the Function db_operations Without Execution')
+        return None
     table = GlossaryFaq
     chapter_num = 18
     lang = 'hi'
-    out_file = os.path.join(BASE_DIR, "json using codes", f"Glossary_Chapter.json")
-    with open(out_file, "r", encoding="utf-8") as f:
-        base_file = json.load(f)
+
     glossary = db.query(table).where(table.type == 'glossary').order_by(table.id).all()
     db_data = [{
         k: v for k, v in q.__dict__.items() if not k.startswith('_')

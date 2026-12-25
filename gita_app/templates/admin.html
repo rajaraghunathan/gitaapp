@@ -224,8 +224,7 @@
                                   <div class="card-body p-0">
                                       <div id="ramanuja" class="collapse show" data-bs-parent="#acharya">
                                           <div class="card">
-                                            <div class="card-header bg-light d-flex align-items-center justify-content-between" >
-                                                <button type="submit" form="ramanuja-form" class="btn btn-sm btn-primary fw-bold">Update</button>
+                                            <div class="card-header bg-light d-flex align-items-center justify-content-between">
                                                 <div class="form-check form-switch">
                                                   <input class="form-check-input" type="checkbox" role="switch" id="ramanuja-switch" onclick="showAcharyaLangContent('ramanuja')">
                                                   <label class="form-check-label" for="ramanuja-switch">Hide</label>
@@ -233,7 +232,7 @@
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('ramanuja')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white">
-                                                <form id="ramanuja-form" onsubmit="commitAcharyaForm(event, 'ramanuja')">
+                                                <form id="ramanuja-form">
                                                     <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Ramanuja</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
@@ -243,7 +242,6 @@
                                       <div id="sankara" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="sankara-form" class="btn btn-sm btn-primary fw-bold">Update</button>
                                                 <div class="form-check form-switch">
                                                   <input class="form-check-input" type="checkbox" role="switch" id="sankara-switch" onclick="showAcharyaLangContent('sankara')">
                                                   <label class="form-check-label" for="sankara-switch">Hide</label>
@@ -251,7 +249,7 @@
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('sankara')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
-                                                <form id="sankara-form" onsubmit="commitAcharyaForm(event, 'sankara')">
+                                                <form id="sankara-form">
                                                     <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Sankara</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
@@ -261,7 +259,6 @@
                                       <div id="madhava" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="madhava-form" class="btn btn-sm btn-primary fw-bold">Update</button>
                                                 <div class="form-check form-switch">
                                                   <input class="form-check-input" type="checkbox" role="switch" id="madhava-switch" onclick="showAcharyaLangContent('madhava')">
                                                   <label class="form-check-label" for="madhava-switch">Hide</label>
@@ -269,7 +266,7 @@
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('madhava')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
-                                                <form id="madhava-form" onsubmit="commitAcharyaForm(event, 'madhava')">
+                                                <form id="madhava-form">
                                                     <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Madhva</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
@@ -279,7 +276,6 @@
                                       <div id="desika" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="desika-form" class="btn btn-sm btn-primary fw-bold">Update</button>
                                                 <div class="form-check form-switch">
                                                   <input class="form-check-input" type="checkbox" role="switch" id="desika-switch" onclick="showAcharyaLangContent('desika')">
                                                   <label class="form-check-label" for="desika-switch">Hide</label>
@@ -287,7 +283,7 @@
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('desika')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
-                                                <form id="desika-form" onsubmit="commitAcharyaForm(event, 'desika')">
+                                                <form id="desika-form">
                                                     <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Desika</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
@@ -297,7 +293,6 @@
                                       <div id="siva" class="collapse" data-bs-parent="#acharya">
                                           <div class="card shadow-sm border border-secondary-subtle">
                                             <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
-                                                <button type="submit" form="siva-form" class="btn btn-sm btn-primary fw-bold">Update</button>
                                                 <div class="form-check form-switch">
                                                   <input class="form-check-input" type="checkbox" role="switch" id="siva-switch" onclick="showAcharyaLangContent('siva')">
                                                   <label class="form-check-label" for="siva-switch">Hide</label>
@@ -305,7 +300,7 @@
                                                 <button type="button" class="btn btn-xs btn-success py-1 px-2 small" onclick="addAcharyaFieldRow('siva')">+ LANG</button>
                                             </div>
                                             <div class="card-body bg-white p-3">
-                                                <form id="siva-form" onsubmit="commitAcharyaForm(event, 'siva')">
+                                                <form id="siva-form">
                                                     <h6 class="mb-3 border-bottom text-primary fw-bold">Sri Siva</h6>
                                                     <div class="acharya-admin-div"></div>
                                                 </form>
@@ -1511,8 +1506,10 @@
                     <input class="form-control form-control-sm fw-bold ${acharya}-key-input" placeholder="Language (e.g., en)" value="${langCode}" required ${isDisabled}>
                 </div>
                 <div class="col-8 text-end">
-                    ${langCode !== 'author' ?`
-                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeAcharyaFieldRow('${rowId}')" title="Delete Row"
+                    ${langCode !== 'author' ? `
+                        <button type="button" class="btn btn-outline-success btn-sm mx-2" onclick="commitAcharyaLanguage('${rowId}','${acharya}')" title="Update Content"
+                            >Update</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeAcharyaFieldRow('${rowId}','${acharya}')" title="Delete Row"
                             >Remove</button>
                      `: ''}
                 </div>
@@ -1618,64 +1615,72 @@
         });
     }
 
-    async function removeAcharyaFieldRow(elementId) {
+    async function removeAcharyaFieldRow(elementId, acharya) {
         const row = document.getElementById(elementId);
         if (!row) return;
         const trigger = document.activeElement;
         const body = `Confirm Delete ID:${elementId}. This Action Can not be Undone`;
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
-        row.remove();
-    }
-
-    async function commitAcharyaForm(event, acharya) {
-        event.preventDefault();
-        if (!acharya || !activeVerseChapterNum || !activeVerseNumber) return;
-        const langItems = document.querySelectorAll(`.target-${acharya}-item`);
-        const internalDictionaryPayload = {};
-        for (const item of langItems) {
-            const key = item.querySelector(`.${acharya}-key-input`).value.trim();
-            // const val = item.querySelector('.lang-value-input').value.trim();
-
-            // 1. Target your contenteditable div
-            const valEl = item.querySelector(`.${acharya}-value-input`);
-            const textContent = valEl.textContent;
-            let html = valEl.innerHTML;
-            const finalContent = cleanRichText(html);
-
-            const errorMsgEl = item.querySelector(`.${acharya}-error-msg`);
-             if (textContent === "") {
-                valEl.classList.add('is-invalid'); // Turns the border red
-                errorMsgEl.classList.remove('d-none'); // Shows the error text
-                valEl.focus();
-                return;
-            }
-            // If text exists, remove error styles and deploy
-            valEl.classList.remove('is-invalid');
-            errorMsgEl.classList.add('d-none');
-
-            if (key) {
-                // Check for duplicate
-                if (key in internalDictionaryPayload) {
-                    showToast("Duplicate Language Detected", "danger");
-                    return false; // 🛑 STOPS EVERYTHING. Exits the entire function instantly.
-                }
-                internalDictionaryPayload[key] = finalContent;
-            }
+        const key = row.querySelector(`.${acharya}-key-input`).value.trim();
+        if (key.trim() === 'en') {
+            showToast("You Cannot Delete Default English Language", "danger");
+            return;
         }
-
-        // Pack payload structural wrapper explicitly targeting database configurations
+        const modalEl = document.getElementById('domLoaderModal');
+        const loaderModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        loaderModal.show();
         const finalPayload = {
             chapter_number: activeVerseChapterNum,
             verse_number: activeVerseNumber,
+            language: key,
+            acharya: acharya
+        };
+        try {
+            const res = await fetch('/api/admin/commentary/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(finalPayload)
+            });
+            if (res.ok) {
+                const data = await res.json();
+                showToast(data.message, `${data.success ? 'success' : 'warning'}`);
+                row.remove();
+            }
+        } catch (err) {
+            console.error("Data Post Error:", err);
+        } finally {
+            // Safely hide even if the API responded before the animation finished
+            if (modalEl.classList.contains('show')) {
+                loaderModal.hide();
+            } else {
+                modalEl.addEventListener('shown.bs.modal', () => loaderModal.hide(), { once: true });
+            }
+        }
+    }
+
+    async function commitAcharyaLanguage(divId, acharya) {
+        event.preventDefault();
+        if (!acharya || !activeVerseChapterNum || !activeVerseNumber) return;
+
+        const langDiv = document.getElementById(divId);
+        if(!langDiv) return;
+        const key = langDiv.querySelector(`.${acharya}-key-input`).value.trim();
+        const valEl = langDiv.querySelector(`.${acharya}-value-input`)
+        if (key === "" || valEl.textContent.trim() === "") {
+            showToast("Either Language for Content is Missing", "danger");
+            return;
+        }
+        const finalContent = cleanRichText(valEl.innerHTML);
+        const internalDictionaryPayload = {};
+        internalDictionaryPayload[key] = finalContent;
+        const finalPayload = {
+            chapter_number: activeVerseChapterNum,
+            verse_number: activeVerseNumber,
+            language: key,
             acharya: acharya,
             commentary_data: internalDictionaryPayload
         };
-        if (!internalDictionaryPayload || Object.keys(internalDictionaryPayload).length === 0) {
-            showToast('Empty Contents', "warning");
-            return; // Prevents submitting an empty payload
-        }
-
         fetch('/api/commentaries/update', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1692,16 +1697,16 @@
             });
         })
         .then(data => {
-            // 2. Handle successful responses based on custom status keys
             if (data.status === 'similar') {
                 showToast(data.message || "No changes detected.", "warning");
             } else if (data.success) {
+                valEl.innerHTML = data.comment;
                 showToast(data.message || "Commentaries saved successfully!", "success");
-                loadCommentaryAcharya(activeVerseChapterNum, activeVerseNumber);
+            } else {
+               showToast(data.message || "DB Data Not Found Error", "warning");
             }
         })
         .catch(error => {
-            // 3. Capture and display network errors or thrown backend validation errors
             console.error('Error updating commentaries:', error);
             showToast(error.message, "danger");
         });

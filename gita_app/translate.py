@@ -404,11 +404,11 @@ def translate_bhashyam_chunk(
             "type": "json_schema",
             "json_schema": {
                 "name": "bhashyam_translation",
-                "strict": True,
+                "strict": False if 'groq' in url else True,
                 "schema": {
                     "type": "object",
                     "properties": {
-                        "translation": {"type": "string"}
+                        "translation": {"type": "string"},
                     },
                     "required": ["translation"],
                     "additionalProperties": False
@@ -419,6 +419,10 @@ def translate_bhashyam_chunk(
         "top_p": 0.9,
         "max_tokens": 16384 if 'openrouter' in url else 8192
     }
+    if 'groq' in url:
+        payload["reasoning_effort"] = "low"
+        payload.pop("response_format")
+        payload["response_format"]= {"type": "json_object"}
     if 'openrouter' in url:
         headers["HTTP-Referer"] = "http://localhost"
         headers["X-Title"] = "Gita Tamil Translator"
@@ -527,12 +531,12 @@ ai_config = {
         'openrouter':{
             'key': os.environ.get("OPENROUTER_KEY"),
             'url': 'https://openrouter.ai/api/v1/chat/completions',
-            'models': ["baidu/ernie-5.5-flash-preview:free", "nvidia/nemotron-3.5-super-vl:free"]
+            'models': ["baidu/ernie-5.5-flash-preview:preview", "nvidia/nemotron-3.5-super-vl:free"]
         },
         'groq': {
             'key': os.environ.get("GROQ_API_KEY"),
             'url': "https://api.groq.com/openai/v1/chat/completions",
-            'models': ["openai/gpt-oss-120b"]
+            'models': ["openai/gpt-oss-120b","openai/gpt-oss-20b","Qwen/Qwen3.8-27B"]
         },
         'googleapis':{
             'key': os.environ.get("GEMINI_API_KEY"),
@@ -580,7 +584,11 @@ CRITICAL ANTI-SUMMARIZATION RULE:
 - You MUST translate the input SENTENCE BY SENTENCE from the very first word to the very last word.
 - The output length in {lang_name} MUST match with the character length of the Sanskrit input.
 CRITICAL ANTI-TRANSLITERATION:
-1. TRANSLATE MEANING, NEVER TRANSLITERATE: Do NOT write Sanskrit sentences phonetically in {lang_name} script. You MUST translate the actual grammatical meaning of every Sanskrit word into natural, readable {lang_name} prose. Only technical philosophical nouns (like {examples}) may be retained as {lang_name} loanwords.
+1. TRANSLATE MEANING, NEVER TRANSLITERATE: Do NOT write Sanskrit sentences phonetically in {lang_name} script. You MUST translate the actual grammatical meaning of every Sanskrit word into natural, readable {lang_name} prose, phrase by phrase
+2. Do NOT transliterate Sanskrit words phonetically into {lang_name} script. Translate the meaning into pure {lang_name}. Technical philosophical nouns (like {examples}) may be retained as {lang_name} loanwords.
+Example for Translation in Tamil :
+Input: धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः।
+Output: தர்ம பூமியான குருக்ஷேத்திரத்தில் போரிடும் விருப்பத்துடன் ஒன்றுகூடியவர்கள்...
 
 Task: Translate the provided Sanskrit commentary chunk in the user's input JSON ("text") into a complete, faithful, word-for-word and sentence-by-sentence {lang_name} translation.
 
@@ -637,7 +645,7 @@ def pipeline_sanskrit_bhashyam(
             full_translation = " ".join(translated_chunks).strip()
             if not full_translation:
                 raise ValueError(f"Produced an empty translation.")
-            return full_translation
+            return f"Model:{cur_model}--{full_translation}"
 
         except (DailyLimitReachedError, ServerOverloadedError) as e:
             print(f"[PAUSED TO PROTECT RPD] {str(e)}")

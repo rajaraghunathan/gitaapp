@@ -1,4 +1,7 @@
 import os, socket
+
+from sqlalchemy.orm.attributes import flag_modified
+
 from config import Config
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 from dotenv import load_dotenv
