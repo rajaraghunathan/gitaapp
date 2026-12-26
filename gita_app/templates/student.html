@@ -11,6 +11,15 @@
         <div class="text-center gap-2">
             <i id="chapter-name" class="fw-bold p-2" style="color: blue"></i>
             <i id="verse-name" class="fw-bold p-2" style="color: purple"></i>
+            {% if student.email == 'raja.raghunathan@gmail.com' %}
+            <div class="btn-group" role="group" aria-label="Text formatting">
+                <button type="button" class="btn btn-sm btn-outline-secondary fw-bold py-1 px-2" onclick="setStyle('bold')">B</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary fst-italic py-1 px-2" onclick="setStyle('italic')">I</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary text-decoration-underline py-1 px-2" onclick="setStyle('underline')">U</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
+            </div>
+            {% endif %}
         </div>
         <div class="d-flex w-100 align-items-center gap-2 px-2 py-2">
             <button class="fw-bold btn btn-warning bt-sm" type="button" data-bs-toggle="collapse" data-bs-target="#studentToggleMenu">
@@ -179,15 +188,6 @@
                                     {% if student.email == 'raja.raghunathan@gmail.com' %}
                                         <li class="px-2">
                                             <button type="button" class="btn btn-outline-success btn-sm" onclick="updateAcharya()">Update</button>
-                                        </li>
-                                        <li class="px-2">
-                                            <div class="btn-group" role="group" aria-label="Text formatting">
-                                                <button type="button" class="btn btn-sm btn-outline-secondary fw-bold py-1 px-2" onclick="setStyle('bold')">B</button>
-                                                <button type="button" class="btn btn-sm btn-outline-secondary fst-italic py-1 px-2" onclick="setStyle('italic')">I</button>
-                                                <button type="button" class="btn btn-sm btn-outline-secondary text-decoration-underline py-1 px-2" onclick="setStyle('underline')">U</button>
-                                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>
-                                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
-                                            </div>
                                         </li>
                                     {% endif %}
                                 </ul>

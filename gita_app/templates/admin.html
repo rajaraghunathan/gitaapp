@@ -1622,10 +1622,10 @@
         const row = document.getElementById(elementId);
         if (!row) return;
         const trigger = document.activeElement;
-        const body = `Confirm Delete ID:${elementId}. This Action Can not be Undone`;
+        const key = row.querySelector(`.${acharya}-key-input`).value.trim();
+        const body = `Delete From Database <b>ID:${activeVerseId}-${activeVerseChapterNum}-${activeVerseNumber} ${acharya.toUpperCase()}-${key.toUpperCase()} </b> ? This Action Can not be Undone`;
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
-        const key = row.querySelector(`.${acharya}-key-input`).value.trim();
         if (key.trim() === 'en') {
             showToast("You Cannot Delete Default English Language", "danger");
             return;
@@ -2034,7 +2034,7 @@
     async function deleteQuiz(quizId, status) {
         const trigger = document.activeElement;
         const question = document.querySelector(`[data-question-id="${quizId}"]`).querySelector('.question').textContent;
-        const body = `Delete the Quiz-Id: ${quizId} <b>(${question})</b> from Database? This Action Cannot be Undone.`
+        const body = `Delete the Quiz <b>Id: ${quizId} (${question})</b> from Database? This Action Cannot be Undone.`
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
         const index = quizData.findIndex(item => item.id === quizId);
