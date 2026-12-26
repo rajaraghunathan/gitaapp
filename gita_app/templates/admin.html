@@ -621,6 +621,11 @@
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = standardizedHtml;
         let decodedHtml = tempDiv.innerHTML;
+        decodedHtml = decodedHtml
+            .replace(/<(div|p)[^>]*>\s*<br\s*\/?>\s*<\/\1>/gi, '<br>')
+            .replace(/<\/(div|p)>\s*<(div|p)[^>]*>/gi, '<br>')
+            .replace(/<(div|p)[^>]*>/gi, '<br>')
+            .replace(/<\/(div|p)>/gi, '');
 
         // 3. Define the tags you want to keep (b, i, u, strong, em, sup, sub, br)
         const allowedTagsRegex = /<\/?(b|i|u|strong|em|sup|sub|br)(\s*\/?>|>)/gi;
@@ -635,11 +640,6 @@
         // 5. Strip ALL remaining tags (like <div>, <span>, etc.)
         let cleanText = maskedHtml.replace(/<[^>]*>/g, '');
 
-        // // 6. Restore your allowed formatting tags
-        // placeholders.forEach((placeholder, index) => {
-        //     cleanText = cleanText.replace(`___TAG_PLACEHOLDER_${index}___`, placeholder);
-        // });
-
         // 6. Restore allowed formatting tags using a callback function
         // This prevents index collisions (e.g., placeholder 1 messing up 10)
         let placeholderCounter = 0;
@@ -647,15 +647,13 @@
             return placeholders[placeholderCounter++];
         });
 
-        // 7. FINAL PASS: Convert leftover &amp; back to a real & symbol
-        const finalDecoder = document.createElement('div');
-        finalDecoder.innerHTML = cleanText;
-        let finalCleanText = finalDecoder.innerHTML;
+        // 7. FINAL PASS: Clean up zero-width non-joiners and trim
+        // Note: Removed the finalDecoder.innerHTML pass because it re-encodes '&' back into '&amp;'
+        let finalCleanText = cleanText.replace(/\u200C|&zwnj;/g, '');
 
-        // Explicit fallback fix for any stubborn amp strings
-        // finalCleanText = finalCleanText.replace(/&amp;/g, '&');
-        // Fix: Target both the raw Unicode character AND the string entity
-        finalCleanText = finalCleanText.replace(/\u200C|&zwnj;/g, '');
+        // Optional: Remove a leading <br> if the input started with a <div> or <p>
+        finalCleanText = finalCleanText.replace(/^(<br\s*\/?>)+/i, '');
+
         return finalCleanText.trim();
     }
 
