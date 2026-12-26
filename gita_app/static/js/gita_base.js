@@ -17,6 +17,7 @@ function executeAuth(event, endpoint, formElement) {
     formData.forEach((value, key) => payload[key] = value);
     fetch(endpoint, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
     })

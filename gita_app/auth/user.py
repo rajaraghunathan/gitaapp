@@ -188,6 +188,7 @@ def api_student_login():
 
     if is_valid_password:
         session.clear()
+        session.permanent = True
         session['user_id'] = student.id
         # redirect_url = f"/student-dashboard?verse_id={v_id}&c_num={c_num}&v_num={v_num}" if v_id else "/student-dashboard"
         redirect_url = f"/student-dashboard"

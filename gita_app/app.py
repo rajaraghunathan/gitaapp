@@ -1,14 +1,10 @@
 import os, socket
-
-from sqlalchemy.orm.attributes import flag_modified
-
 from config import Config
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 from dotenv import load_dotenv
 from database import db, mail, migrate
 from models import Chapter, Verse, Student, AcharyaComment
 from translate import translate_api_groq, dynamic_sanskrit_transliterate, pipeline_sanskrit_bhashyam
-
 from auth import user, admin, routes
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))

@@ -41,6 +41,7 @@ def api_admin_login():
     data = request.get_json() or {}
     if data.get('password') == ADMIN_PASSWORD:
         session.clear()
+        session.permanent = True
         session['admin_logged_in'] = True
         return jsonify({"success": True, "redirect": "/admin-dashboard"})
     return jsonify({"success": False, "message": "Invalid Admin Credentials"})
