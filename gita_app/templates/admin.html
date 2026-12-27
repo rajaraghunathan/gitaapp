@@ -1798,12 +1798,12 @@
         .then(data => {
             if (data.status === 'similar') {
                 showToast(data.message || "No changes detected.", "warning");
-                focusAndMoveCursorToEnd(valEl);
-                lastEditedAcharyaDiv = valEl;
+                // focusAndMoveCursorToEnd(valEl);
+                // lastEditedAcharyaDiv = null;
             } else if (data.success) {
                 valEl.innerHTML = data.comment;
-                focusAndMoveCursorToEnd(valEl);
-                lastEditedAcharyaDiv = valEl;
+                // focusAndMoveCursorToEnd(valEl);
+                // lastEditedAcharyaDiv = null;
                 showToast(data.message || "Commentaries saved successfully!", "success");
             } else {
                showToast(data.message || "DB Data Not Found Error", "warning");
@@ -1812,7 +1812,10 @@
         .catch(error => {
             console.error('Error updating commentaries:', error);
             showToast(error.message, "danger");
-        }).finally(()=>{if (updateBtn) updateBtn.disabled = false;});
+        }).finally(()=>{
+            lastEditedAcharyaDiv = null;
+            if (updateBtn) updateBtn.disabled = false;
+        });
     }
     function renderGlobalComments (comments) {
         const tbody = document.getElementById('adminCommentsTableBody');
