@@ -28,6 +28,7 @@
         <div class="container-fluid">
             {% if session.get('admin_logged_in') %}
                 <i id="c-name" style="font-weight: bold; color: #fd7e14;">Gita Portal</i>
+                <i id="chapter-name" class="fw-bold mx-2" style="color: blue"></i>
                 <i id="v-num" class="px-2" style="font-weight: bold; color: darkblue;"></i>
             {% elif session.get('user_id') %}
                 <i id="chapter-num" style="font-weight: bold; color: #fd7e14;">Gita Portal</i>

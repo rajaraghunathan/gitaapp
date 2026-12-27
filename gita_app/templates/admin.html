@@ -5,54 +5,58 @@
 <div class="container-fluid my-2 px-2">
         <!-- Dashboard Switcher Controls -->
         <div class="sub-sticky">
-            <div class="text-center">
-                <i id="chapter-name" class="fw-bold p-2" style="color: blue"></i>
-            </div>
-            <div class="d-flex align-items-center p-2 rounded shadow-sm border" id="adminTabs" style="top: 56px;">
-            <!-- Right Side: Integrated Text Styling Toolbar -->
-                <button class="fw-bold btn btn-sm btn-warning bt-sm" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">
-                  Menu
-                </button>
-                <div class="dropdown px-2">
-                      <button type="button" class="btn btn-sm btn-info dropdown-toggle" data-bs-toggle="dropdown">
-                          <span id="selected-meaning-language">Loading...</span>
-                      </button>
-                      <ul id="language-dropdown" class="dropdown-menu">
+            <div class="d-flex flex-wrap align-items-center gap-2 p-2">
+            <button id="adminTabs" class="fw-bold btn btn-sm btn-warning" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">
+                Menu
+              </button>
 
-                      </ul>
-                    </div>
-                <div class="ms-auto d-flex align-items-center border-start ps-3 me-2" id="textToolbar">
-                    <span class="small text-muted me-2 d-none d-md-inline" style="font-size: 11px;">Text:</span>
-                    <div class="btn-group" role="group" aria-label="Text formatting">
-                        <button type="button" class="btn btn-sm btn-outline-secondary fw-bold py-1 px-2" onclick="setStyle('bold')">B</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary fst-italic py-1 px-2" onclick="setStyle('italic')">I</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary text-decoration-underline py-1 px-2" onclick="setStyle('underline')">U</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
-                    </div>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Text formatting">
+                <button type="button" class="btn btn-outline-secondary fw-bold px-2" onclick="setStyle('bold')">B</button>
+                <button type="button" class="btn btn-outline-secondary fst-italic px-2" onclick="setStyle('italic')">I</button>
+                <button type="button" class="btn btn-outline-secondary text-decoration-underline px-2" onclick="setStyle('underline')">U</button>
+<!--                <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>-->
+                <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
+              </div>
+
+              <div class="dropdown">
+                <button type="button" class="btn btn-sm btn-info dropdown-toggle px-2" data-bs-toggle="dropdown">
+                  <span id="selected-meaning-language">Loading...</span>
+                </button>
+                <ul id="language-dropdown" class="dropdown-menu"></ul>
+              </div>
+
+              <div class="dropdown">
+                <button id="shloka-action-toggle" type="button" class="btn btn-primary btn-sm dropdown-toggle px-2" data-bs-toggle="dropdown">
+                  Action
+                </button>
+                <ul class="dropdown-menu p-2">
+                  <li class="m-1"><button id="add-new-lang-btn" class="btn btn-sm btn-outline-secondary w-100 text-start" type="button" onclick="addNewMeaningLanguage()">➕ Lang</button></li>
+                  <li class="m-1"><button id="delete-lang-btn" class="btn btn-sm btn-danger w-100 text-start" type="button" onclick="deleteMeaningLanguage()">🗑️ Lang</button></li>
+                  <li class="m-1"><button type="submit" formnovalidate form="meaning-language-form" id="save-current-lang-btn" class="btn btn-sm btn-success w-100 text-start">💾 Save</button></li>
+                  <li class="m-1"><button id="commit-lang-btn" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="sendMeaningPayloadToServer()">Commit DB</button></li>
+                  <li class="m-1"><button id="update-acharya" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="updateAcharyaAdmin()">Update Acharya</button></li>
+                </ul>
+              </div>
+            <div class = "d-flex gap-2 rounded shadow-sm border">
+                <button class="btn btn-sm" type="button" id="chapter-prev-btn" onclick="navigateToAdjacentChapter(-1)">⬅️</button>
+                <div class="dropdown">
+                    <button id="ch-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
+                        Chapters
+                    </button>
+                    <ul id="chaptersList" class="dropdown-menu"></ul>
                 </div>
-            </div>
-            <div class="d-flex align-items-center gap-2 p-2">
-                     <div class = "d-flex gap-2">
-                        <button class="btn btn-sm" type="button" id="chapter-prev-btn" onclick="navigateToAdjacentChapter(-1)">⬅️</button>
-                        <div class="dropdown">
-                            <button id="ch-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
-                                Chapters
-                            </button>
-                            <ul id="chaptersList" class="dropdown-menu"></ul>
-                        </div>
-                        <button class="btn btn-sm" type="button" id="chapter-next-btn" onclick="navigateToAdjacentChapter(1)">➡️</button>
-                     </div>
-                    <div class = "d-flex gap-2">
-                        <button class="btn btn-sm" type="button" id="verse-prev-btn" onclick="navigateToAdjacentVerse(-1)">⬅️</button>
-                        <div class="dropdown">
-                            <button id="verse-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
-                                Verses
-                            </button>
-                            <ul id="verseList" class="dropdown-menu"></ul>
-                        </div>
-                        <button class="btn btn-sm" type="button" id="verse-next-btn" onclick="navigateToAdjacentVerse(1)">➡️</button>
+                <button class="btn btn-sm" type="button" id="chapter-next-btn" onclick="navigateToAdjacentChapter(1)">➡️</button>
+             </div>
+            <div class = "d-flex gap-2 rounded shadow-sm border">
+                    <button class="btn btn-sm" type="button" id="verse-prev-btn" onclick="navigateToAdjacentVerse(-1)">⬅️</button>
+                    <div class="dropdown">
+                        <button id="verse-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
+                            Verses
+                        </button>
+                        <ul id="verseList" class="dropdown-menu"></ul>
                     </div>
+                    <button class="btn btn-sm" type="button" id="verse-next-btn" onclick="navigateToAdjacentVerse(1)">➡️</button>
+                </div>
             </div>
             <div id="adminToggleMenu" class="collapse rounded shadow-sm">
                 <div class="bg-white d-flex flex-wrap flex-md-nowrap p-2 gap-2" role="tablist">
@@ -95,11 +99,6 @@
 <!--                              <a id="a-acharya" class="" data-bs-toggle="pill" href="#acharya-pane" role="button">Acharya</a>-->
                             </li>
                         </ul>
-                        <button id="add-new-lang-btn" class="btn btn-sm btn-outline-secondary" type="button" onclick="addNewMeaningLanguage()">➕</button>
-                        <button id="delete-lang-btn" class="btn btn-sm btn-danger" type="button" onclick="deleteMeaningLanguage()">🗑️</button>
-                        <button type="submit" formnovalidate form="meaning-language-form" id="save-current-lang-btn" class="btn btn-sm btn-success">💾</button>
-                        <button id="commit-lang-btn" class="btn btn-sm btn-success" type="button" onclick="sendMeaningPayloadToServer()"
-                            >Commit DB</button>
                     </div>
                     <div class="tab-content ">
                         <!-- VERSE FORM -->
@@ -592,8 +591,36 @@
     let quizData = [];
     let glossaryData = [];
     let faqData = [];
+    let lastEditedAcharyaDiv = null;
 
     document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("adminToggleMenu").addEventListener("click", () => {
+          const isSlActive = document.getElementById("v-tab").classList.contains('active');
+          document.getElementById("shloka-action-toggle").disabled = !isSlActive;
+        });
+
+        document.addEventListener("click", (event) => {
+          const editableDiv = event.target.closest(".acharya-admin-text-div");
+          const isUpdateFlow = event.target.closest("#shloka-action-toggle, #update-acharya");
+          if (editableDiv?.isContentEditable) {
+            lastEditedAcharyaDiv = editableDiv;
+          } else if (!isUpdateFlow) {
+            lastEditedAcharyaDiv = null;
+          }
+        });
+
+
+        // document.addEventListener("focusin", (event) => {
+        //     if (event.target.classList.contains("acharya-admin-text-div")) {
+        //       lastEditedAcharyaDiv = event.target;
+        //     } else {
+        //         if (event.target != document.getElementById("update-acharya")) {
+        //             lastEditedAcharyaDiv = null;
+        //         }
+        //     }
+        // });
+
+
         initializeChapterList();
 
         const logInModal = ['studentLoginModal','studentRegisterModal','adminLoginModal'];
@@ -711,7 +738,7 @@
 
     function refreshAdminVersesList(chapterNum) {
         const listButton = document.getElementById("ch-list-button");
-        listButton.innerHTML = `CH-${chapterNum}`;
+        listButton.innerHTML = `C${chapterNum}`;
 
         const url = `/api/chapterShlokas?chapter=${chapterNum}`;
         fetch(url)
@@ -724,7 +751,8 @@
                 listContainer.innerHTML = '';
                 flattenedVerseList.length = 0
                 // document.getElementById("c-name").textContent = 'CH.' + chapters[0].chapter_number + ' - ' + chapters[0].name;
-                document.getElementById('chapter-name').innerText = `Ch.${chapters[0].chapter_number}-${chapters[0].name}`
+                // document.getElementById('chapter-name').innerText = `Ch.${chapters[0].chapter_number}-${chapters[0].name}`
+                document.getElementById('chapter-name').innerText = `Chapter-${chapters[0].chapter_number}`
                 chapters.forEach(v => {
                     const li = document.createElement('li');
                     li.className = "verse-item dropdown-item d-flex justify-content-between align-items-center";
@@ -743,7 +771,6 @@
                 const lastVid = parseInt(`{{ vid }}`) || null;
                 const lastChapter = parseInt(`{{ chapter }}`) || null;
                 const lastVerse = parseInt(`{{ verse }}`) || null;
-                console.log(parseInt(`{{ vid }}`), lastChapter, lastVerse)
                 const verseList = document.querySelectorAll('.verse-item')
                 if (lastVid && flattenedVerseList.some(item => item.id === lastVid)) {
                     const verseButton = verseList[lastVerse-1];
@@ -780,7 +807,7 @@
         const verse = await res.json();
 
         const listButton = document.getElementById("verse-list-button");
-        listButton.innerHTML = `V ${ch}.${vn}`;
+        listButton.innerHTML = `V${vn}`;
 
         document.getElementById('form_verse_id').value = id;
         activeVerseId = parseInt(id);
@@ -887,9 +914,19 @@
         faqEl.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
+    function checkForActiveShlokaPane () {
+        const isSlActive = document.getElementById("shloka-pane").classList.contains('active');
+        const isAnActive = document.getElementById("anvayam-pane").classList.contains('active');
+        if(isSlActive || isAnActive){
+            // document.getElementById("v-tab").click();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     function addNewMeaningLanguage() {
-        const isActive = document.getElementById("acharya-pane").classList.contains('active')
-        if(isActive === true){
+        if (!checkForActiveShlokaPane()){
             showToast("Shloka Section is not Active.", "danger");
             return;
         }
@@ -966,8 +1003,7 @@
     // Global placeholder variable to reference the modal window execution context
     let bootstrapDeleteModalInstance = null;
     function deleteMeaningLanguage() {
-        const isActive = document.getElementById("acharya-pane").classList.contains('active')
-        if(isActive === true){
+        if (!checkForActiveShlokaPane()){
             showToast("Shloka Section is not Active.", "danger");
             return;
         }
@@ -1269,8 +1305,7 @@
     function saveCurrentFormContext(event) {
         if (event) event.preventDefault();
         if (!currentMeaningLanguage) {showToast("No active language workspace to save.", "warning"); return;}
-        const isActive = document.getElementById("acharya-pane").classList.contains('active')
-        if(isActive === true){
+        if (!checkForActiveShlokaPane()){
             showToast("Shloka Section is not Active.", "danger");
             return;
         }
@@ -1369,8 +1404,7 @@
     }
 
     function sendMeaningPayloadToServer() {
-        const isActive = document.getElementById("acharya-pane").classList.contains('active')
-        if(isActive === true){
+        if (!checkForActiveShlokaPane()){
             showToast("Shloka Section is not Active.", "danger");
             return;
         }
@@ -1518,7 +1552,7 @@
                 </div>
             </div>
             <!-- 1. The Input Area with form-control and an empty placeholder style -->
-            <div ${langCode !== 'author' ?`contenteditable="true"`: ''} class="form-control mt-2 ${acharya}-value-input acharya-admin-text-div"
+            <div ${langCode !== 'author' ?`contenteditable="true"`: ''} class="form-control mt-2 ${acharya}-value-input acharya-admin-text-div" data-acharya= ${acharya} data-key = ${langCode}
                placeholder="This field is required...">${contentText}</div>
             <!-- Error Message Display -->
             <div class="${acharya}-error-msg text-danger small mt-1 d-none">Please fill out this field.</div>
@@ -1662,28 +1696,66 @@
         }
     }
 
+    //Helper Function to Keep the Cursor at the end of editable Div
+    function focusAndMoveCursorToEnd(element) {
+      element.focus();
+      const range = document.createRange();
+      const selection = window.getSelection();
+      range.selectNodeContents(element);
+      range.collapse(false); // false = collapse to the end of the content
+      selection.removeAllRanges();
+      selection.addRange(range);
+      // 1. Scroll internal content (if the div itself has overflow-y: auto)
+      element.scrollTop = element.scrollHeight;
+      // 2. Scroll the outer page so the bottom of the div is visible
+      element.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function updateAcharyaAdmin() {
+        const acharyaPane = document.getElementById("acharya-pane");
+        if (!acharyaPane || !acharyaPane.classList.contains("active")) {
+            showToast("Acharya Section is not Active.", "danger");
+            return;
+        }
+        if (!lastEditedAcharyaDiv) {
+          showToast("Please click inside comments first.", "warning");
+          return;
+        }
+        const acharya = lastEditedAcharyaDiv.dataset.acharya;
+        const targetDiv = lastEditedAcharyaDiv.closest(`.target-${acharya}-item`);
+        if (!targetDiv) return;
+        const targetDivId = targetDiv.id;
+        commitAcharyaLanguage(targetDivId, acharya);
+    }
+
     async function commitAcharyaLanguage(divId, acharya) {
-        event.preventDefault();
+        if (typeof event !== "undefined" && event?.preventDefault) {
+            event.preventDefault();
+          }
         if (!acharya || !activeVerseChapterNum || !activeVerseNumber) return;
 
         const langDiv = document.getElementById(divId);
         if(!langDiv) return;
-        const key = langDiv.querySelector(`.${acharya}-key-input`).value.trim();
-        const valEl = langDiv.querySelector(`.${acharya}-value-input`)
+        const keyInput = langDiv.querySelector(`.${acharya}-key-input`);
+        const valEl = langDiv.querySelector(`.${acharya}-value-input`);
+        if (!keyInput || !valEl) return;
+        const key = keyInput.value.trim();
         if (key === "" || valEl.textContent.trim() === "") {
             showToast("Either Language for Content is Missing", "danger");
             return;
         }
         const finalContent = cleanRichText(valEl.innerHTML);
         const internalDictionaryPayload = {};
-        internalDictionaryPayload[key] = finalContent;
+        // internalDictionaryPayload[key] = finalContent;
         const finalPayload = {
             chapter_number: activeVerseChapterNum,
             verse_number: activeVerseNumber,
             language: key,
             acharya: acharya,
-            commentary_data: internalDictionaryPayload
+            commentary_data: {[key] : finalContent}
         };
+        const updateBtn = document.getElementById("update-acharya");
+        if (updateBtn) updateBtn.disabled = true;
         fetch('/api/commentaries/update', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1694,7 +1766,7 @@
             return response.json().then(data => {
                 if (!response.ok) {
                     // Throw an error with the backend message if status code is 400, 403, 500, etc.
-                    throw new Error(data.error || 'Something went wrong');
+                    throw new Error(`Server responded with ${response.status}`);
                 }
                 return data;
             });
@@ -1702,8 +1774,12 @@
         .then(data => {
             if (data.status === 'similar') {
                 showToast(data.message || "No changes detected.", "warning");
+                focusAndMoveCursorToEnd(valEl);
+                lastEditedAcharyaDiv = valEl;
             } else if (data.success) {
                 valEl.innerHTML = data.comment;
+                focusAndMoveCursorToEnd(valEl);
+                lastEditedAcharyaDiv = valEl;
                 showToast(data.message || "Commentaries saved successfully!", "success");
             } else {
                showToast(data.message || "DB Data Not Found Error", "warning");
@@ -1712,7 +1788,7 @@
         .catch(error => {
             console.error('Error updating commentaries:', error);
             showToast(error.message, "danger");
-        });
+        }).finally(()=>{if (updateBtn) updateBtn.disabled = false;});
     }
     function renderGlobalComments (comments) {
         const tbody = document.getElementById('adminCommentsTableBody');
