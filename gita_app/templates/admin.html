@@ -6,16 +6,40 @@
         <!-- Dashboard Switcher Controls -->
         <div class="sub-sticky">
             <div class="d-flex flex-wrap align-items-center gap-2 p-2">
-            <button id="adminTabs" class="fw-bold btn btn-sm btn-warning" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">
-                Menu
-              </button>
+<!--            <button id="adminTabs" class="fw-bold btn btn-sm btn-warning" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">Menu</button>-->
 
-              <div class="btn-group btn-group-sm" role="group" aria-label="Text formatting">
-                <button type="button" class="btn btn-outline-secondary fw-bold px-2" onclick="setStyle('bold')">B</button>
-                <button type="button" class="btn btn-outline-secondary fst-italic px-2" onclick="setStyle('italic')">I</button>
-                <button type="button" class="btn btn-outline-secondary text-decoration-underline px-2" onclick="setStyle('underline')">U</button>
-<!--                <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>-->
-                <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
+
+                <div class="dropdown dropend">
+                <!-- Main Dropdown Button (Note: data-bs-auto-close="outside" is crucial) -->
+                <button id="main-select-menu" class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Select</button>
+                <!-- Main Dropdown Content -->
+                <div class="dropdown-menu">
+                  <!-- Nested Button Group inside the Dropdown -->
+                  <div class="btn-group w-100" role="group" aria-label="Nested button group">
+                    <!-- 1. First Menu Button -->
+                    <button id="adminTabs" class="fw-bold btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">Menu</button>
+                    <!-- 2. Second Button with Options (Nested Dropdown) -->
+                    <div class="btn-group" role="group">
+<!--                        <button id="shloka-action-toggle" type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">Action</button>-->
+                      <button id="shloka-action-toggle" type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        Action
+                      </button>
+                        <ul class="dropdown-menu p-2">
+                          <li class="m-1"><button id="add-new-lang-btn" class="btn btn-sm btn-outline-secondary w-100 text-start" type="button" onclick="addNewMeaningLanguage()">➕ Lang</button></li>
+                          <li class="m-1"><button id="delete-lang-btn" class="btn btn-sm btn-danger w-100 text-start" type="button" onclick="deleteMeaningLanguage()">🗑️ Lang</button></li>
+                          <li class="m-1"><button type="submit" formnovalidate form="meaning-language-form" id="save-current-lang-btn" class="btn btn-sm btn-success w-100 text-start">💾 Save</button></li>
+                          <li class="m-1"><button id="commit-lang-btn" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="sendMeaningPayloadToServer()">Commit DB</button></li>
+                          <li class="m-1"><button id="update-acharya" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="updateAcharyaAdmin()">Update Acharya</button></li>
+                        </ul>
+<!--                      <ul class="dropdown-menu">-->
+<!--                        <li><a class="dropdown-item" href="#">Sub-option A</a></li>-->
+<!--                        <li><a class="dropdown-item" href="#">Sub-option B</a></li>-->
+<!--                        <li><a class="dropdown-item" href="#">Sub-option C</a></li>-->
+<!--                      </ul>-->
+                    </div>
+
+                  </div>
+                </div>
               </div>
 
               <div class="dropdown">
@@ -25,18 +49,18 @@
                 <ul id="language-dropdown" class="dropdown-menu"></ul>
               </div>
 
-              <div class="dropdown">
-                <button id="shloka-action-toggle" type="button" class="btn btn-primary btn-sm dropdown-toggle px-2" data-bs-toggle="dropdown">
-                  Action
-                </button>
-                <ul class="dropdown-menu p-2">
-                  <li class="m-1"><button id="add-new-lang-btn" class="btn btn-sm btn-outline-secondary w-100 text-start" type="button" onclick="addNewMeaningLanguage()">➕ Lang</button></li>
-                  <li class="m-1"><button id="delete-lang-btn" class="btn btn-sm btn-danger w-100 text-start" type="button" onclick="deleteMeaningLanguage()">🗑️ Lang</button></li>
-                  <li class="m-1"><button type="submit" formnovalidate form="meaning-language-form" id="save-current-lang-btn" class="btn btn-sm btn-success w-100 text-start">💾 Save</button></li>
-                  <li class="m-1"><button id="commit-lang-btn" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="sendMeaningPayloadToServer()">Commit DB</button></li>
-                  <li class="m-1"><button id="update-acharya" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="updateAcharyaAdmin()">Update Acharya</button></li>
-                </ul>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Text formatting">
+                <button type="button" class="btn btn-outline-secondary fw-bold px-2" onclick="setStyle('bold')">B</button>
+                <button type="button" class="btn btn-outline-secondary fst-italic px-2" onclick="setStyle('italic')">I</button>
+                <button type="button" class="btn btn-outline-secondary text-decoration-underline px-2" onclick="setStyle('underline')">U</button>
+                <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('superscript')">X<sup>2</sup></button>
+                <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
               </div>
+
+
+
+
+
             <div class = "d-flex gap-2 rounded shadow-sm border">
                 <button class="btn btn-sm" type="button" id="chapter-prev-btn" onclick="navigateToAdjacentChapter(-1)">⬅️</button>
                 <div class="dropdown">
@@ -601,7 +625,7 @@
 
         document.addEventListener("click", (event) => {
           const editableDiv = event.target.closest(".acharya-admin-text-div");
-          const isUpdateFlow = event.target.closest("#shloka-action-toggle, #update-acharya");
+          const isUpdateFlow = event.target.closest("#shloka-action-toggle, #update-acharya, #main-select-menu");
           if (editableDiv?.isContentEditable) {
             lastEditedAcharyaDiv = editableDiv;
           } else if (!isUpdateFlow) {
