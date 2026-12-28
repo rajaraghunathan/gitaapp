@@ -381,13 +381,18 @@ def admin_glossary_update_or_delete():
         return jsonify({'success': False, "message": "Database update failed" + str(e)}), 500
 
 @admin.route('/admin/faq', methods=['GET'])
-def admin_faq_get():
+def admin_faq_get(ch=1):
     if not session.get('admin_logged_in'):
         return "Unauthorized", 403
-    chapter = int(request.args.get('chapter', 1))
-    verse = int(request.args.get('verse', 1))
+    try:
+        chapter = int(request.args.get('chapter',ch))
+    except ValueError:
+        chapter = ch
+    # raw_chapter = request.args.get('chapter')
+    # chapter = int(raw_chapter) if raw_chapter and raw_chapter.isdigit() else ch
     table = GlossaryFaq
-    faq = db.session.query(table).where(table.chapter == chapter, table.verse == verse, table.type == 'faq').order_by(table.id).all()
+    faq = db.session.query(table).where(table.chapter == int(chapter), table.type == 'faq').order_by(table.id).all()
+    # faq = db.session.query(table).where(table.chapter == chapter, table.verse == verse, table.type == 'faq').order_by(table.id).all()
     if not faq:
         return jsonify([])
     faq_list = [{
@@ -418,7 +423,8 @@ def admin_faq_update_or_delete():
                 faq.question[lang] = question
                 faq.answer[lang] = answer
             db.session.commit()
-            return jsonify({'success': True, 'message': 'FAQ Item Updated Successfully in Database'}), 200
+            faq_list = admin_faq_get(ch).get_json()
+            return jsonify({'success': True, 'message': 'FAQ Item Updated Successfully in Database', 'faq': faq_list}), 200
         if action == 'delete':
             faq = table.query.get(int(idx))
             faq.question.pop(lang)
@@ -426,7 +432,8 @@ def admin_faq_update_or_delete():
             if faq.question == {}:
                 db.session.delete(faq)
             db.session.commit()
-            return jsonify({'success': True, 'message': 'FAQ Item Deleted Successfully in Database'}), 200
+            faq_list = admin_faq_get(ch).get_json()
+            return jsonify({'success': True, 'message': 'FAQ Item Deleted Successfully in Database', 'faq': faq_list}), 200
     except Exception as e:
         db.session.rollback()
         return jsonify({'success': False, "message": "Database update failed" + str(e)}), 500

@@ -433,6 +433,8 @@
                         <select id="select-glossary-lang" onchange="fetchGlossary()">
                             <option value="en">English</option>
                             <option value="ta">Tamil</option>
+                            <option value="te">Telugu</option>
+                            <option value="hi">Hindi</option>
                         </select>
                         <button class="btn btn-sm btn-secondary" onclick="addGlossaryRow()" type="button">➕ Row</button>
 <!--                    </div>-->
@@ -464,6 +466,8 @@
                         <select id="select-faq-lang" onchange="fetchFaq()">
                             <option value="en">English</option>
                             <option value="ta">Tamil</option>
+<!--                            <option value="te">Telugu</option>-->
+<!--                            <option value="hi">Hindi</option>-->
                         </select>
                         <button class="btn btn-sm btn-secondary" onclick="addFaqRow()" type="button">➕ Add Row</button>
 <!--                    </div>-->
@@ -603,9 +607,9 @@
 <script>
     let bootstrapLangModalInstance = null;
     let globalActiveChapter = 1;
-    let activeVerseId = null;
-    let activeVerseChapterNum = null;
-    let activeVerseNumber = null;
+    let activeVerseId = parseInt(`{{ vid }}`) || null;
+    let activeVerseChapterNum = parseInt(`{{ chapter }}`) || null;
+    let activeVerseNumber = parseInt(`{{ verse }}`) || null;
     let loadedMeaningLanguages = {};
     let currentMeaningLanguage = null;
     let flattenedVerseList = [];
@@ -730,10 +734,10 @@
             listContainer.appendChild(li);
             flattenedChapterList.push({ chapter: list })
         });
-        const lastChapter = parseInt(`{{ chapter }}`) || null;
+        // const lastChapter = parseInt(`{{ chapter }}`) || null;
         const chapters = listContainer.querySelectorAll('.chapter-item');
-        if (lastChapter) {
-            chapters[lastChapter-1].click();
+        if (activeVerseChapterNum) {
+            chapters[activeVerseChapterNum-1].click();
         } else {
             chapters[0].click();
         }
@@ -778,6 +782,8 @@
                 // document.getElementById('chapter-name').innerText = `Ch.${chapters[0].chapter_number}-${chapters[0].name}`
                 document.getElementById('chapter-name').innerText = `Chapter-${chapters[0].chapter_number}`
                 chapters.forEach(v => {
+                    document.getElementById('input_chapter').value = chapterNum;
+                    activeVerseChapterNum = parseInt(chapterNum);
                     const li = document.createElement('li');
                     li.className = "verse-item dropdown-item d-flex justify-content-between align-items-center";
                     li.dataset.verse = v.verse_number.toString();
@@ -792,15 +798,15 @@
                     listContainer.appendChild(li);
                     flattenedVerseList.push({ id: v.id, chapter: v.chapter_number, verse: v.verse_number })
                 });
-                const lastVid = parseInt(`{{ vid }}`) || null;
-                const lastChapter = parseInt(`{{ chapter }}`) || null;
-                const lastVerse = parseInt(`{{ verse }}`) || null;
+                // const lastVid = parseInt(`{{ vid }}`) || null;
+                // const lastChapter = parseInt(`{{ chapter }}`) || null;
+                // const lastVerse = parseInt(`{{ verse }}`) || null;
                 const verseList = document.querySelectorAll('.verse-item')
-                if (lastVid && flattenedVerseList.some(item => item.id === lastVid)) {
-                    const verseButton = verseList[lastVerse-1];
+                if (activeVerseId && flattenedVerseList.some(item => item.id === activeVerseId)) {
+                    const verseButton = verseList[activeVerseNumber-1];
                     verseButton?.classList.add('active');
                     // verseList[lastVerse-1].click();
-                    loadVerseToForm(lastVid, lastChapter, lastVerse);
+                    loadVerseToForm(activeVerseId, activeVerseChapterNum, activeVerseNumber);
                 } else if (flattenedVerseList.length > 0) {
                     const verseButton = verseList[0];
                     verseButton?.classList.add('active');
@@ -810,6 +816,8 @@
                 const idx = flattenedChapterList.findIndex(item => item.chapter === chapterNum);
                 document.getElementById('chapter-prev-btn').disabled = (idx === 0);
                 document.getElementById('chapter-next-btn').disabled = (idx === flattenedChapterList.length - 1);
+                const faqEl = document.getElementById("select-faq-lang");
+                faqEl.dispatchEvent(new Event('change', { bubbles: false }));
             });
     }
 
@@ -929,13 +937,9 @@
         const youtubeData = loadedMeaningLanguages["youTube"][langCode];
         renderYoutubeTable(youtubeData || {});
 
-        // Triggering Change Events for Glossary and FAQ
+        // Triggering Change Events for Glossary
         const glossaryEl = document.getElementById("select-glossary-lang");
-        glossaryEl.value = langCode;
-        glossaryEl.dispatchEvent(new Event('change', { bubbles: true }));
-        const faqEl = document.getElementById("select-faq-lang");
-        faqEl.value = langCode;
-        faqEl.dispatchEvent(new Event('change', { bubbles: true }));
+        glossaryEl.dispatchEvent(new Event('change', { bubbles: false }));
     }
 
     function checkForActiveShlokaPane () {
@@ -2329,19 +2333,13 @@
     }
 
     function fetchFaq() {
-        const payload = {chapter: activeVerseChapterNum, verse: activeVerseNumber};
+        const lang = document.getElementById("select-faq-lang").value;
+        const payload = {chapter: activeVerseChapterNum};
         const params = new URLSearchParams(payload).toString();
         const url = '/admin/faq'
         const urlWithParams = `${url}?${params}`;
-        const lang = document.getElementById("select-faq-lang").value;
         fetch(urlWithParams,{method: 'GET'}).then(res=>res.json()).then(faq => {
-            faqData = faq;
-            const filteredFaqData = faqData.filter(f => lang in f.answer);
-            const tbody = document.getElementById('faqTbody');
-            tbody.innerHTML = '';
-            filteredFaqData.forEach(item => {
-                tbody.appendChild(buildFaqRows(item));
-            });
+            buildFaqTbody(faq);
             document.getElementById('faq-h4').innerText = `FAQs:- CH-${activeVerseChapterNum} / V-${activeVerseNumber} / ${lang}`;
         });
     }
@@ -2363,12 +2361,23 @@
         }
     }
 
+    function buildFaqTbody (faq) {
+        const lang = document.getElementById("select-faq-lang").value;
+        faqData = faq;
+        const filteredFaqData = faqData.filter(f => lang in f.answer);
+        const tbody = document.getElementById('faqTbody');
+        tbody.innerHTML = '';
+        filteredFaqData.forEach(item => {
+            tbody.appendChild(buildFaqRows(item));
+        });
+    }
+
     function buildFaqRows(c) {
         const lang = document.getElementById("select-faq-lang").value;
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td data-label="id: "><span class="fw-bold text-dark">${c.id}</span></td>
-            <td data-label="Context: " class="text-secondary">CH${c.chapter}-V${c.verse}</td>
+            <td data-label="Chapter: " class="text-secondary">CH${c.chapter}-V${c.verse}</td>
             <td data-label="Language: " class="text-secondary">${c.lang || Object.keys(c.question)[0]}</td>
             <td data-label="Question: "><div contenteditable="true" class="form-control faqq">${c.question[lang] || c.question}</div></td>
             <td data-label="Answer: "><div contenteditable="true" class="form-control faqa">${c.answer[lang] || c.answer}</div></td>
@@ -2412,7 +2421,8 @@
         }).then(res=>res.json()).then(data => {
             if (data.success) {
                 showToast(data.message, "success");
-                document.getElementById("faq-fetch-button").click();
+                buildFaqTbody(data.faq);
+                // document.getElementById("faq-fetch-button").click();
             } else {
                 showToast(data.message, "danger");
             }
@@ -2449,7 +2459,8 @@
             }).then(res => res.json()).then(data => {
                 if (data.success) {
                     showToast(data.message, "success");
-                    document.getElementById("faq-fetch-button").click();
+                    buildFaqTbody(data.faq);
+                    // document.getElementById("faq-fetch-button").click();
                 } else {
                     showToast(data.message, "danger")
                 }
