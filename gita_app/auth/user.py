@@ -149,6 +149,7 @@ def get_otp_submit():
     if otp != session['temp_user']['otp']:
         return jsonify({"success": False, "message": "OTP Mismatch"})
 
+    session.permanent = True
     session.pop("temp_user", None)
 
     return jsonify({"success": True, "message": "OTP Verified Successfully."})

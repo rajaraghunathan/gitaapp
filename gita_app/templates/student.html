@@ -197,7 +197,7 @@
                                 </ul>
                               </div>
                               <div class="card-body tab-content">
-                                <div id="ramanuja" class="tab-pane fade show active acharya-div " role="tabpanel">Ramanuja Content</div>
+                                <div id="ramanuja" class="tab-pane fade show active acharya-div" role="tabpanel">Ramanuja Content</div>
                                   <div id="sankara" class="tab-pane fade acharya-div" role="tabpanel">Sankara Content</div>
                                   <div id="madhava" class="tab-pane fade acharya-div" role="tabpanel">Madhava Content</div>
                                   <div id="desika" class="tab-pane fade acharya-div " role="tabpanel">Desika Content</div>
@@ -444,6 +444,8 @@
     let activeVerseNumber = verseId;
     let currentMeaningLanguage = lastLang;
     let globalGlossaryData = [];
+    const STORAGE_NAME = 'storageItems';
+    let savedData = {};
 
     const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit', 'hi': 'Hindi', 'te': 'Telugu'}
     const langKeys = {'English': 'en', 'Tamil': 'ta', 'Sanskrit': 'sa', 'Hindi': 'hi', 'Telugu': 'te'}
@@ -492,6 +494,48 @@
             updateNavbarHeight();
             new ResizeObserver(updateNavbarHeight).observe(navbar);
         }
+
+        const student =  "{{ student.email }}";
+        if (student !== "raja.raghunathan@gmail.com") {
+            localStorage.removeItem('storageItems');
+            savedData = {};
+         }
+        const rawSaved = localStorage.getItem(STORAGE_NAME);
+        if(rawSaved && rawSaved !== '{}') {
+            savedData = JSON.parse(rawSaved);
+            const accEl =  document.querySelector('[data-bs-target ="#collapseAcharya"]');
+            accEl.click();
+            const observer = new MutationObserver((mutations, obs) => {
+                const textDiv = document.getElementById(savedData['div-id']).querySelector('div[contenteditable="true"]');
+                if(textDiv) {
+                    console.log(savedData['content']);
+                    textDiv.innerHTML = savedData['content'];
+                    obs.disconnect(); // Stop watching once restored so it doesn't interfere later
+                }
+
+            });
+            observer.observe(document.getElementById(savedData['div-id']) || document.body, { childList: true, subtree: true });
+            document.querySelector(`[data-bs-target ="#${savedData['div-id']}"]`).click();
+        }
+        document.addEventListener('input', (e) => {
+            const editableDiv = e.target.closest('.acharya-div [contenteditable="true"]');
+            if (editableDiv) {
+                const outerAcharyaDiv = editableDiv.closest('.acharya-div');
+                if (outerAcharyaDiv && outerAcharyaDiv.classList.contains('active')) {
+                    savedData['content'] = editableDiv.innerHTML; // ONLY the inner editable div's HTML
+                    savedData['div-id'] = outerAcharyaDiv.id;     // ONLY the outer div's ID
+                    console.log(savedData)
+                    localStorage.setItem(STORAGE_NAME, JSON.stringify(savedData));
+                }
+            }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && Object.keys(savedData).length > 0) {
+                localStorage.setItem('storageItems', JSON.stringify(savedData));
+            }
+        });
+
+
     });
 
     function lockDOM() {
@@ -925,6 +969,8 @@
                 showToast(data.message || "No changes detected.", "warning");
             } else if (data.success) {
                 showToast(data.message || "Commentary saved successfully!", "success");
+                localStorage.removeItem('storageItems');
+                savedData = {};
                 div.innerHTML = data.commentary || "";
             }
         })
