@@ -435,18 +435,20 @@
     let flattenedVerseList = [];
     let currentEditingCommentId = null;
     // Global entry checkpoint tracking conditions to capture variables from back end
-    let targetedId = parseInt(`{{ verse_id }}`) || null;
-    let chapterId = parseInt(`{{ c_num }}`) || null;
-    let verseId = parseInt(`{{ v_num }}`) || null;
-    let lastLang = parseInt(`{{ language }}`) || "en";
-    let currentActiveId = targetedId; //Active Verse id
-    let activeVerseChapterNum = chapterId;
-    let activeVerseNumber = verseId;
-    let currentMeaningLanguage = lastLang;
+    let currentActiveId = parseInt(`{{ verse_id }}`) || null;
+    let activeVerseChapterNum = parseInt(`{{ c_num }}`) || null;
+    let activeVerseNumber = parseInt(`{{ v_num }}`) || null;
+    let lastLang = `{{ language }}`;
+    let currentMeaningLanguage = '' ;
+    if (lastLang === 'None') {
+        currentMeaningLanguage = 'en' ;
+    } else {
+        currentMeaningLanguage = lastLang ;
+    }
     let globalGlossaryData = [];
     const STORAGE_NAME = 'storageItems';
     let savedData = {};
-
+    console.log(currentActiveId, activeVerseChapterNum, activeVerseNumber, currentMeaningLanguage)
     const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit', 'hi': 'Hindi', 'te': 'Telugu'}
     const langKeys = {'English': 'en', 'Tamil': 'ta', 'Sanskrit': 'sa', 'Hindi': 'hi', 'Telugu': 'te'}
 
@@ -460,8 +462,8 @@
             })
         })
         // Evaluate entry checkpoint tracking conditions to maintain persistent bookmarks
-        if (chapterId && chapterClassList[chapterId - 1]) {
-            chapterClassList[chapterId - 1].click();
+        if (activeVerseChapterNum && chapterClassList[activeVerseChapterNum - 1]) {
+            chapterClassList[activeVerseChapterNum - 1].click();
         } else if (chapterClassList[0]) {
             chapterClassList[0].click();
         }
@@ -496,7 +498,7 @@
         }
 
         const student =  "{{ student.email }}";
-        if (student !== "raja.raghunathan@gmail.com") {
+        if (student !== "raja.raghunathan@gmail.com" || lastLang === 'None') {
             localStorage.removeItem('storageItems');
             savedData = {};
          }
@@ -504,6 +506,8 @@
         if(rawSaved && rawSaved !== '{}') {
             savedData = JSON.parse(rawSaved);
             const accEl =  document.querySelector('[data-bs-target ="#collapseAcharya"]');
+            // const langButton = document.getElementById("lang-dropdown");
+            // langButton.innerText = langVals[savedData['lang']];
             accEl.click();
             const observer = new MutationObserver((mutations, obs) => {
                 const textDiv = document.getElementById(savedData['div-id']).querySelector('div[contenteditable="true"]');
@@ -524,6 +528,7 @@
                 if (outerAcharyaDiv && outerAcharyaDiv.classList.contains('active')) {
                     savedData['content'] = editableDiv.innerHTML; // ONLY the inner editable div's HTML
                     savedData['div-id'] = outerAcharyaDiv.id;     // ONLY the outer div's ID
+                    savedData['lang'] = currentMeaningLanguage;
                     console.log(savedData)
                     localStorage.setItem(STORAGE_NAME, JSON.stringify(savedData));
                 }
@@ -577,15 +582,12 @@
 
                 // Evaluate entry checkpoint tracking conditions to maintain persistent bookmarks
                 const verseList = document.querySelectorAll('.verse-item')
-                const exists = flattenedVerseList.some(item => item.id === targetedId);
-                if (targetedId && exists) {
-                    const verseButton = verseList[verseId-1];
+                const exists = flattenedVerseList.some(item => item.id === currentActiveId);
+                if (currentActiveId && exists) {
+                    const verseButton = verseList[activeVerseNumber-1];
                     verseButton?.classList.add('active');
-                    // verseButton.onclick = () => loadVerse(lastLang, targetedId, chapterId, verseId);
-                    // verseButton.click();
-                    loadVerse(lastLang, targetedId, chapterId, verseId);
-                    loadActiveChapterQuiz(chapterId);
-                    // lastLang='en'; targetedId=null; chapterId=null; verseId=null;
+                    loadVerse(currentMeaningLanguage, currentActiveId, activeVerseChapterNum, activeVerseNumber);
+                    loadActiveChapterQuiz(activeVerseChapterNum);
                 } else if (flattenedVerseList.length > 0) {
                     const verseButton = verseList[0];
                     const selectedLang = document.getElementById("lang-dropdown").innerText;
