@@ -2,7 +2,7 @@ import os, json, random, re, csv
 from pathlib import Path
 from flask import Blueprint, jsonify, request, session, url_for
 from database import db
-from models import Student, Verse, Comment, AcharyaComment, QuizQuestion, QuizScore, QuizQuestionTamil, GlossaryFaq
+from models import Student, Verse, Comment, AcharyaComment, QuizQuestion, QuizScore, QuizQuestionTamil, GlossaryFaq, BgQuiz
 from datetime import datetime, timezone
 from translate import dynamic_sanskrit_transliterate, translate_api_groq, remove_non_printable_from_object #customized function
 from zoneinfo import ZoneInfo
@@ -310,49 +310,41 @@ def post_acharya_comment_student():
         db.session.rollback()
         return jsonify({"error": "Database update failed", "details": str(e)}), 500
 
-@routes.route('/api/quiz/<int:chapter_num>//<lang>', methods=['GET'])
+@routes.route('/api/quiz/<int:chapter_num>/<lang>', methods=['GET'])
 def get_randomized_quiz(chapter_num, lang):
     if 'user_id' not in session: return jsonify({"error": "Login required"}), 401
-    if lang == 'en':
-        questions = QuizQuestion.query.filter_by(chapter=chapter_num).all()
-    else:
-        questions = QuizQuestionTamil.query.filter_by(chapter=chapter_num).all()
-
+    questions = db.session.query(BgQuiz).where(BgQuiz.chapter == chapter_num,               db.func.json_type(BgQuiz.question, f'$.{lang}').is_not(None),).order_by(BgQuiz.id).all()
     if not questions:
-        return jsonify({"error": "No questions found for this chapter"}), 404
-
+        return jsonify([])
+        # return jsonify({"error": f"No questions found for Chapter{chapter_num}-{lang}"}), 404
     # 2. Pick 10 questions at random in one step
     random_10_questions = random.sample(questions, 10)
-
     options_keys = ["option_a", "option_b", "option_c", "option_d"]
     randomized_quiz_data = []
-
     for q in random_10_questions:
         # Extract unique options
         unique_texts = []
         for k in options_keys:
             val = getattr(q, k)
-            if val and (val not in unique_texts):
-                unique_texts.append(val)
-
+            if val and (val[lang] not in unique_texts):
+                unique_texts.append(val[lang])
         while len(unique_texts) < 4:
             unique_texts.append(f"[Alternative Option {len(unique_texts)+1}]")
 
         # Shuffle the options in memory
         random.shuffle(unique_texts)
-
         # Build payload without exposing 'correct_answer'
         shuffled_question_dict = {
             "id": q.id,
             "chapter": q.chapter,
-            "question": q.question,
+            "question": q.question[lang],
             "A": unique_texts[0],
             "B": unique_texts[1],
             "C": unique_texts[2],
             "D": unique_texts[3],
+            "answer": q.answer[lang]
         }
         randomized_quiz_data.append(shuffled_question_dict)
-    # random.shuffle(randomized_quiz_data)
     return jsonify(randomized_quiz_data)
 
 
@@ -370,18 +362,19 @@ def submit_quiz_score():
     cur_total = len(answers)
     if cur_total != 0:
         question_ids = [int(q_id) for q_id in answers.keys()]
-        if lang == 'en':
-            questions = QuizQuestion.query.filter(QuizQuestion.id.in_(question_ids)).all()
-        else:
-            questions = QuizQuestionTamil.query.filter(QuizQuestionTamil.id.in_(question_ids)).all()
+        # if lang == 'en':
+        #     questions = QuizQuestion.query.filter(QuizQuestion.id.in_(question_ids)).all()
+        # else:
+        #     questions = QuizQuestionTamil.query.filter(QuizQuestionTamil.id.in_(question_ids)).all()
+        questions = BgQuiz.query.filter(BgQuiz.id.in_(question_ids)).all()
         total_questions = len(questions)
         cur_score = 0
         for q in questions:
             # 1. Identify the actual correct text from the static DB setup
-            current_correct_letter = q.correct_answer.lower()
+            current_correct_letter = q.correct_answer[lang].lower()
             current_correct_key = f"option_{current_correct_letter}"
-            correct_text = getattr(q, current_correct_key)
-
+            option = getattr(q, current_correct_key)
+            correct_text = option[lang]
             # 2. Get the specific text value submitted by the user for this ID
             submitted_text = answers.get(str(q.id))
 
