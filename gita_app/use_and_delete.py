@@ -84,30 +84,31 @@ def db_operations ():
     return True
 
 def export_data ():
-    table = Verse
-    verse = db.query(table).all()
-    for v in verse:
-        shloka = v.shlok.get('shloka')
-        translation_table = str.maketrans("०१२३४५६७८९", "0123456789")
-        translated = shloka.translate(translation_table)
-        v.shlok['shloka'] = translated
-        flag_modified(v,'shlok')
-    db.commit()
+    lang = 'ta'
+    chapters = [1,2,3,4]
+    for c in chapters:
+        if lang == 'ta':
+            questions = db.query(QuizQuestionTamil).filter(QuizQuestionTamil.chapter == c).order_by(QuizQuestionTamil.id).all()
+            data_dict1 = {k: v for k, v in questions[0].__dict__.items() if not k.startswith('_')}
+            print(data_dict1)
+            input_file = os.path.join(BASE_DIR, 'static', 'json_files', f'quiz_Ch{c}_{lang}.json')
+            with open(input_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            for idx, record in enumerate(questions):
+                record.question = data[idx]['question']
+                record.option_a = data[idx]['option_a']
+                record.option_b = data[idx]['option_b']
+                record.option_c = data[idx]['option_b']
+                record.option_d = data[idx]['option_d']
+                record.correct_answer = data[idx]['correct_answer']
+                record.answer = data[idx]['answer']
+            db.commit()
+            questions2 = db.query(QuizQuestionTamil).filter(QuizQuestionTamil.chapter == c).order_by(QuizQuestionTamil.id).all()
+            data_dict2 = {k: v for k, v in questions2[0].__dict__.items() if not k.startswith('_')}
+            print(data_dict2)
+            print('***************')
 
-    # else:
-    #     print(f"Error: {col_name} is not a valid column name on {table.__name__}")
-    #     verse = []
-    # table_name = table.__tablename__
-    # data = {'table_name': table_name, 'col_name': col_name, 'filter_criteria': filter_criteria, 'table_data':[]}
-    # for v in verse:
-    #     temp_data = {k: v for k, v in v.__dict__.items() if not k.startswith('_')}
-    #     data['table_data'].append(temp_data)
-    # today_date = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
-    # file_name_construct = f"local_db_{col_name}_{filter_criteria}_{table_name}_{today_date}.json"
-    # json_path = os.path.join(BASE_DIR, "static", "json_files", file_name_construct)
-    #
-    # with open(json_path, "w", encoding="utf-8") as f:
-    #     json.dump(data, f, indent=2, ensure_ascii=False)
+
 
 def download_public_json(file_id):
     """Downloads a publicly shared file from Google Drive without authentication."""
@@ -170,9 +171,9 @@ if __name__ == '__main__':
     with SessionLocal() as db:
         try:
             # some_function()
-            db_operations()
+            # db_operations()
             # yt_inject_db()
-            # export_data()
+            export_data()
             # merge_data()
         except Exception as e:
             db.rollback()

@@ -174,7 +174,8 @@ def get_acharya_translate_admin():
     #     })
 
 with app.app_context():
-    db.create_all()
+    pass
+    # db.create_all()
 
 def get_local_ip():
     """Finds the active local IPv4 address of the computer."""

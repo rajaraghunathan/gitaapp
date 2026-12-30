@@ -103,6 +103,22 @@ class Comment(db.Model):
     verse_id = db.Column(db.Integer, db.ForeignKey('verse.id'), nullable=False)
     student_id = db.Column(db.Integer, db.ForeignKey('student.id'), nullable=False)
 
+class BgQuiz(db.Model):
+    __tablename__ = 'bg_quiz'
+    id = db.Column(db.Integer, primary_key=True)
+    chapter = db.Column(db.Integer, index=True, nullable=False)
+    difficulty = db.Column(db.String(20), nullable=False, default='easy', server_default='easy',
+                           index=True)  # 'easy', 'medium', 'hard'
+    question = db.Column(MutableDict.as_mutable(JSON), nullable=False, default=dict, server_default='{}')
+    option_a = db.Column(MutableDict.as_mutable(JSON), nullable=False, default=dict, server_default='{}')
+    option_b = db.Column(MutableDict.as_mutable(JSON), nullable=False, default=dict, server_default='{}')
+    option_c = db.Column(MutableDict.as_mutable(JSON), nullable=False, default=dict, server_default='{}')
+    option_d = db.Column(MutableDict.as_mutable(JSON), nullable=False, default=dict, server_default='{}')
+    correct_answer = db.Column(MutableDict.as_mutable(JSON), nullable=False, default=dict, server_default='{}')  # 'A', 'B', 'C', or 'D'
+    answer = db.Column(MutableDict.as_mutable(JSON), nullable=True, default=dict, server_default='{}')
+    def __repr__(self):
+        return f"<BgQuiz id={self.id} chapter={self.chapter} difficulty={self.difficulty}>"
+
 class QuizQuestion(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     chapter = db.Column(db.Integer, nullable=False)
