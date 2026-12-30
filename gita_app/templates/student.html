@@ -448,10 +448,15 @@
     let globalGlossaryData = [];
     const STORAGE_NAME = 'storageItems';
     let savedData = {};
-    console.log(currentActiveId, activeVerseChapterNum, activeVerseNumber, currentMeaningLanguage)
     const langVals = {'en': 'English', 'ta': 'Tamil', 'sa': 'Sanskrit', 'hi': 'Hindi', 'te': 'Telugu'}
     const langKeys = {'English': 'en', 'Tamil': 'ta', 'Sanskrit': 'sa', 'Hindi': 'hi', 'Telugu': 'te'}
-
+    function lockDOM() {
+        document.getElementById('domLock').classList.add('active');
+    }
+    function unlockDOM() {
+        document.getElementById('domLock').classList.remove('active');
+    }
+    lockDOM();
     document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("lang-dropdown").innerText = langVals[currentMeaningLanguage]
         fetchGlobalGlossary();
@@ -543,16 +548,10 @@
 
     });
 
-    function lockDOM() {
-        document.getElementById('domLock').classList.add('active');
-    }
-    function unlockDOM() {
-        document.getElementById('domLock').classList.remove('active');
-    }
-
     function refreshAdminVersesList(event) {
         event.preventDefault();
         const url = event.currentTarget.getAttribute('href');
+        lockDOM();
         fetch(url)
             .then(res => res.json())
             .then(chapters => {
@@ -596,12 +595,11 @@
                     // verseButton.onclick = () => loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
                     // verseButton.click();
                     loadVerse(Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
-                    console.log('middle-2', Slang, flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse)
                     loadActiveChapterQuiz(flattenedVerseList[0].chapter);
                 }
                 fetchGlossary(); fetchFaq();
                 document.getElementById("studentMenuDismiss").click();
-            });
+            }).finally(()=>{unlockDOM()});
 
     }
 
@@ -729,7 +727,6 @@
             renderStudentComments(studentComments)
         }).catch(err => console.error("Error retrieving verse details:", err))
         .finally(() => {unlockDOM();});
-
     }
 
     function loadLang (event, lang) {
@@ -938,6 +935,12 @@
         }
     }
     function updateAcharya () {
+        const sPane = document.getElementById("s-pane")
+        const acAchButton = document.querySelector('[data-bs-target="#collapseAcharya"]');
+        if (!sPane.classList.contains('show') || acAchButton.getAttribute("aria-expanded") === "false") {
+            showToast("Either Shloka Section or Acharya Accordion is Not Active", "warning");
+            return;
+        }
         const divEl = document.querySelector(".acharya-div.active");
         if (!divEl) return;
         const div = divEl.querySelector("div");
@@ -1123,7 +1126,8 @@
     function loadActiveChapterQuiz(ch) {
         document.getElementById("quizScore").style.display = "none"
         const selectedLang = document.getElementById("lang-dropdown").innerText;
-        const lang = langKeys[selectedLang.trim()] || currentMeaningLanguage
+        const lang = langKeys[selectedLang.trim()] || currentMeaningLanguage;
+        lockDOM();
         fetch(`/api/quiz/${ch}/${lang}`)
             .then(res => res.json())
             .then(questions => {
@@ -1167,7 +1171,7 @@
                     qBlock.setAttribute('data-question-id', q.id);
                     container.appendChild(qBlock);
                 });
-            });
+            }).finally(()=>{unlockDOM();});
     }
 
     function showTheExplanation(event) {
@@ -1203,7 +1207,7 @@
             })
         });
 
-
+        lockDOM();
         fetch('/api/quiz/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1225,7 +1229,7 @@
             } else {
                 alert("Please answer the questions before submitting.");
             }
-        });
+        }).finally(()=>{unlockDOM();});
     }
 
     function highlightQuizResult(resultRes) {
@@ -1263,7 +1267,7 @@
         formData.forEach((value, key) => payload[key] = value);
         payload['email'] = "{{ student.email }}";
         payload['id'] = parseInt ("{{ student.id }}");
-
+        lockDOM();
         fetch('/api/auth/update', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1281,12 +1285,14 @@
                 }, 1500);
             }
         })
-        .catch(err => alert("Network transmission breakdown: " + err));
+        .catch(err => alert("Network transmission breakdown: " + err))
+        .finally(()=>{unlockDOM();});
     }
 
     function generateGitaCard() {
         const imgEl = document.querySelector('#gitaCard img');
         imgEl['src'] = "";
+        lockDOM();
         fetch('/trigger-daily-card', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1309,7 +1315,8 @@
                 showToast(data.message, "danger");
             }
         })
-        .catch(err => showToast(err.message, "danger"));
+        .catch(err => showToast(err.message, "danger"))
+            .finally(()=>{unlockDOM();});
     }
 
     function deleteCards() {
@@ -1380,8 +1387,10 @@
     });
 
     async function fetchGlobalGlossary() {
+        lockDOM();
         const res = await fetch('/api/student/other_glossary');
         globalGlossaryData = await res.json();
+        unlockDOM();
     }
     function filterGlossary() {
       // Get the search input value and convert it to lowercase for case-insensitive matching
@@ -1411,6 +1420,7 @@
         const selectedLang = document.getElementById("lang-dropdown").innerText;
         const lang = langKeys[selectedLang.trim()] || currentMeaningLanguage;
         const chapter = activeVerseChapterNum || 1;
+        lockDOM();
         fetch(`/api/student/faq?lang=${lang}&chapter=${chapter}`)
             .then(res => res.json())
             .then(faq => {
@@ -1431,7 +1441,7 @@
                 });
                 document.getElementById('faq-h5').innerText = 'FAQs: CH-' + chapter ;
                 filterFaq()
-            })
+            }).finally(()=>{unlockDOM();})
     }
 
     function filterFaq() {

@@ -87,59 +87,6 @@ def export_data ():
     lang = 'ta'
     count = 0
     input_file = os.path.join(BASE_DIR, 'static', 'json_files', f'quiz_ta_db.json')
-    with open(input_file, "r", encoding="utf-8") as f:
-        questions = json.load(f)
-    for q in questions[:1]:
-        chapter = q['chapter']
-        quiz_db = db.query(BgQuiz).filter(BgQuiz.chapter == chapter).all()
-        qs_db = [qu.question[lang] for qu in quiz_db]
-        question = q['question']
-        if question in qs_db:
-            print(f"Skipping Ch:{chapter} Id:{q['id']}  - {question}")
-            continue
-        quiz = BgQuiz(
-            chapter= q['chapter'],
-            difficulty='easy',
-            question={lang: q['question']},
-            option_a={lang: q['option_a']},
-            option_b={lang: q['option_b']},
-            option_c={lang: q['option_c']},
-            option_d={lang: q['option_d']},
-            correct_answer={lang: q['correct_answer']},  # Ensure this is 'a', 'b', 'c', or 'd'
-            answer={lang: q['answer']}
-        )
-        db.add(quiz)
-        count += 1
-    if count > 0:
-        db.commit()
-        print(f"Commited {count} questions to DB successfully.")
-    else:
-        print('No Commits to DB')
-
-
-
-    # for c in chapters:
-    #     if lang == 'ta':
-    #         questions = db.query(QuizQuestionTamil).filter(QuizQuestionTamil.chapter == c).order_by(QuizQuestionTamil.id).all()
-    #         data_dict1 = {k: v for k, v in questions[0].__dict__.items() if not k.startswith('_')}
-    #         print(data_dict1)
-    #         input_file = os.path.join(BASE_DIR, 'static', 'json_files', f'quiz_Ch{c}_{lang}.json')
-    #         with open(input_file, "r", encoding="utf-8") as f:
-    #             data = json.load(f)
-    #         for idx, record in enumerate(questions):
-    #             record.question = data[idx]['question']
-    #             record.option_a = data[idx]['option_a']
-    #             record.option_b = data[idx]['option_b']
-    #             record.option_c = data[idx]['option_b']
-    #             record.option_d = data[idx]['option_d']
-    #             record.correct_answer = data[idx]['correct_answer']
-    #             record.answer = data[idx]['answer']
-    #         db.commit()
-    #         questions2 = db.query(QuizQuestionTamil).filter(QuizQuestionTamil.chapter == c).order_by(QuizQuestionTamil.id).all()
-    #         data_dict2 = {k: v for k, v in questions2[0].__dict__.items() if not k.startswith('_')}
-    #         print(data_dict2)
-    #         print('***************')
-
 
 
 def download_public_json(file_id):
@@ -202,13 +149,10 @@ if __name__ == '__main__':
 
     with SessionLocal() as db:
         try:
-            db.query(BgQuiz).delete()
-            db.execute(text("DELETE FROM sqlite_sequence WHERE name='bg_quiz';"))
-            db.commit()
             # some_function()
             # db_operations()
             # yt_inject_db()
-            # export_data()
+            export_data()
             # merge_data()
         except Exception as e:
             db.rollback()

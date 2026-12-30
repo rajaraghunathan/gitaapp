@@ -1,8 +1,14 @@
-
+function lockDOM() {
+        document.getElementById('domLock').classList.add('active');
+    }
+function unlockDOM() {
+    document.getElementById('domLock').classList.remove('active');
+}
 document.addEventListener("DOMContentLoaded", () => { loadSummary () });
 function loadSummary () {
     document.getElementById("canvasDismiss").click();
-    const lang = document.getElementById("ch-lang").value
+    const lang = document.getElementById("ch-lang").value;
+    lockDOM();
     fetch(`/api/chapters?lang=${lang}`)
         .then(res => res.json())
         .then(chapters => {
@@ -37,15 +43,15 @@ function loadSummary () {
                     </div>
                 `;
                 target.appendChild(block);
-
             });
-        });
+        }).finally(()=>{unlockDOM()});
 }
 
 function renderChapterFeed(chapterNum) {
     const lang = document.getElementById("ch-lang").value
     const chapter = "chapter";
     const url = `/api/chapterShlokas?${chapter}=${chapterNum}&lang=${lang}`;
+    lockDOM();
     fetch(url)
         .then(res => res.json())
         .then(data => {
@@ -73,16 +79,17 @@ function renderChapterFeed(chapterNum) {
                 target.appendChild(block);
                 document.getElementById("canvasDismiss").click();
             });
-        }).catch(err => console.error("Fetch request failed:", err));
+        }).catch(err => console.error("Fetch request failed:", err))
+        .finally(()=> {unlockDOM()});
 }
 
 function updateSummary(id, el) {
     const sumDiv = el.closest("div").querySelector(".summary-value")
-    payload = {
+    const payload = {
         lang: document.getElementById("ch-lang").value,
         summary: sumDiv.innerHTML
     }
-    console.log(payload)
+    lockDOM();
     fetch(`/admin/update_ch_summary/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -93,5 +100,5 @@ function updateSummary(id, el) {
         }
     }).catch(error=>{
         showToast(error.message, "danger");
-    });
+    }).finally(()=>{unlockDOM();});
 }
