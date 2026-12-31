@@ -313,7 +313,7 @@ def post_acharya_comment_student():
 @routes.route('/api/quiz/<int:chapter_num>/<lang>', methods=['GET'])
 def get_randomized_quiz(chapter_num, lang):
     if 'user_id' not in session: return jsonify({"error": "Login required"}), 401
-    questions = db.session.query(BgQuiz).where(BgQuiz.chapter == chapter_num,               db.func.json_type(BgQuiz.question, f'$.{lang}').is_not(None),).order_by(BgQuiz.id).all()
+    questions = db.session.query(BgQuiz).where(BgQuiz.chapter == chapter_num, db.func.json_type(BgQuiz.question, f'$.{lang}').is_not(None)).order_by(BgQuiz.id).all()
     if not questions:
         return jsonify([])
         # return jsonify({"error": f"No questions found for Chapter{chapter_num}-{lang}"}), 404

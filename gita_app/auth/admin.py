@@ -4,7 +4,7 @@ from flask import Blueprint, jsonify, request,flash, redirect, url_for, session,
 from sqlalchemy.orm.attributes import flag_modified
 
 from database import db
-from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq
+from models import Chapter, Student, Verse, AcharyaComment, Comment, QuizQuestion, QuizQuestionTamil, GlossaryFaq, BgQuiz
 from zoneinfo import ZoneInfo
 from translate import remove_non_printable_from_object
 from pathlib import Path
@@ -267,15 +267,11 @@ def admin_csv_export(data_type):
     return response
 
 @admin.route('/admin/quiz', methods=['GET'])
-def admin_quiz_get():
+def admin_quiz_get(ch=1):
     if not session.get('admin_logged_in'):
         return "Unauthorized", 403
-    lang = request.args.get('lang', 'en')
-    chapter = int(request.args.get('chapter', 1))
-    table = QuizQuestion if lang == 'en' else QuizQuestionTamil if lang == 'ta' else None
-    if not table:
-        return jsonify({'message': 'Data does not exist'})
-    quiz = db.session.query(table).where(table.chapter == chapter).order_by(table.id).all()
+    chapter = request.args.get('chapter', ch)
+    quiz = db.session.query(BgQuiz).where(BgQuiz.chapter == int(chapter)).order_by(BgQuiz.id).all()
     quiz_list = [{
         k: v for k, v in q.__dict__.items() if not k.startswith('_')
     } for q in quiz]
@@ -288,45 +284,60 @@ def admin_quiz_update():
     payload = request.get_json()
     lang = payload.get('lang')
     chapter = int(payload.get('chapter'))
-    questions = remove_non_printable_from_object(payload.get('questions'))
-
-    table = QuizQuestion if lang == 'en' else QuizQuestionTamil
-
+    modified_only = remove_non_printable_from_object(payload.get('questions'))
+    quiz_table = db.session.query(BgQuiz).where(BgQuiz.chapter == chapter).order_by(BgQuiz.id).all()
+    quiz_map = {q.id: q for q in quiz_table}
     try:
-        for item in questions:
+        for item in modified_only:
             status = item.get('status')
             item_id = item.get('id')
             if status == 'new':
-                question_entry = table(
-                    chapter=item["chapter"],
-                    question=item["question"],
-                    option_a=item["option_a"],
-                    option_b=item["option_b"],
-                    option_c=item["option_c"],
-                    option_d=item["option_d"],
-                    answer= item["answer"],
-                    correct_answer=item["correct_answer"]
-                )
-                db.session.add(question_entry)
+                missing_lang_quizzes = db.session.query(BgQuiz).where(BgQuiz.chapter == chapter,db.func.json_type(BgQuiz.question,f'$.{lang}').is_(None)).order_by(BgQuiz.id).all()
+                if len(missing_lang_quizzes) > 0:
+                    record_first = missing_lang_quizzes[0]
+                    record_first.question[lang] = item["question"]
+                    record_first.option_a[lang] = item["option_a"]
+                    record_first.option_b[lang] = item["option_b"]
+                    record_first.option_c[lang] = item["option_c"]
+                    record_first.option_d[lang] = item["option_d"]
+                    record_first.answer[lang] = item["answer"]
+                    record_first.correct_answer[lang] = item["correct_answer"]
+                else:
+                    question_entry = BgQuiz(
+                        chapter=item["chapter"],
+                        difficulty='easy',
+                        question={lang: item["question"]},
+                        option_a={lang: item["option_a"]},
+                        option_b={lang: item["option_b"]},
+                        option_c={lang: item["option_c"]},
+                        option_d={lang: item["option_d"]},
+                        answer= {lang: item["answer"]},
+                        correct_answer={lang: item["correct_answer"]}
+                    )
+                    db.session.add(question_entry)
             elif status == 'updated':
-                quiz = table.query.get(item_id)
-                quiz.question = item["question"]
-                quiz.option_a = item["option_a"]
-                quiz.option_b = item["option_b"]
-                quiz.option_c = item["option_c"]
-                quiz.option_d = item["option_d"]
-                quiz.answer = item["answer"]
-                quiz.correct_answer = item["correct_answer"]
+                quiz = quiz_map.get(item_id)
+                quiz.question[lang] = item["question"]
+                quiz.option_a[lang] = item["option_a"]
+                quiz.option_b[lang] = item["option_b"]
+                quiz.option_c[lang] = item["option_c"]
+                quiz.option_d[lang] = item["option_d"]
+                quiz.answer[lang] = item["answer"]
+                quiz.correct_answer[lang] = item["correct_answer"]
             elif status == 'deleted':
-                quiz = table.query.get(item_id)
+                quiz = quiz_map.get(item_id)
                 if quiz:
-                    db.session.delete(quiz)
-
+                    for col in BgQuiz.__table__.columns.keys():
+                        val = getattr(quiz, col)
+                        if isinstance(val, dict):
+                            val.pop(lang)
         db.session.commit()
-        return jsonify({'success': True, 'message': 'DB Updated Successfully'}), 200
+        quiz_list = admin_quiz_get(chapter).get_json()
+        return jsonify({'success': True, 'message': 'DB Updated Successfully', 'quiz': quiz_list}), 200
 
     except Exception as e:
         db.session.rollback()
+        print(str(e))
         return jsonify({"error": "Database update failed", "details": str(e)}), 500
 
 @admin.route('/admin/glossary', methods=['GET'])

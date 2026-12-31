@@ -6,6 +6,7 @@ from database import db, mail, migrate
 from models import Chapter, Verse, Student, AcharyaComment
 from translate import translate_api_groq, dynamic_sanskrit_transliterate, pipeline_sanskrit_bhashyam
 from auth import user, admin, routes
+from auth.admin import admin_quiz_get
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, '.env'))
@@ -101,7 +102,10 @@ def get_chapter_and_verses():
         # v_dict = {k: v for k, v in verse.__dict__.items()
         #           if not k.startswith('_') and k not in cols_to_skip_in_verse}
         verses_list.append(c_dict | v_dict)
-    return jsonify(verses_list)
+    quiz_list = []
+    if session.get('admin_logged_in'):
+        quiz_list = admin_quiz_get(chapter_num).get_json()
+    return jsonify({'chapters':verses_list, 'quiz':quiz_list})
 
 @app.route('/api/translate', methods=['POST'])
 def translate_text_stream():

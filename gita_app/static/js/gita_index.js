@@ -62,11 +62,11 @@ function renderChapterFeed(chapterNum) {
             }
             const header = document.createElement('h3');
                 header.className = "text-dark border-bottom pb-2 mb-4 ";
-                header.innerHTML = `<i class="fa-solid fa-book text-primary text-center me-2">Chapter-${data[0].chapter_number}: ${data[0].name}</i>`;
+                header.innerHTML = `<i class="fa-solid fa-book text-primary text-center me-2">Chapter-${data.chapters[0].chapter_number}: ${data.chapters[0].name}</i>`;
                 target.appendChild(header);
             // target.innerHTML = `<!--<h3 class="text-dark border-bottom pb-2 mb-4"><i class="fa-solid fa-book text-warning me-2"></i> Chapter - ${data[0].chapter_number} : ${data[0].name} </h3>-->`;
 
-            data.forEach(v => {
+            data.chapters.forEach(v => {
                 const block = document.createElement('div');
                 block.className = "card shadow-sm border-0 mb-4 border-start border-4 border-warning";
                 block.innerHTML = `

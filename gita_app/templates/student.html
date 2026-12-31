@@ -554,11 +554,11 @@
         lockDOM();
         fetch(url)
             .then(res => res.json())
-            .then(chapters => {
+            .then(data => {
                 const listContainer = document.getElementById("verseList");
                 listContainer.innerHTML = '';
                 flattenedVerseList.length = 0
-                chapters.forEach(v => {
+                data.chapters.forEach(v => {
                     document.getElementById("chapterName").innerText = `${v.chapter_number}) ${v.name}`;
                     // document.getElementById('chapter-num').innerText = "Chapter-" + v.chapter_number;
                     document.getElementById('chapter-name').innerText = `Ch.${v.chapter_number}-${v.name}`

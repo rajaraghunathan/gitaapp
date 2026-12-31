@@ -2,6 +2,8 @@ import os, json
 from sqlalchemy import text
 from app import app, db
 from models import BgQuiz, GlossaryFaq
+from use_and_delete import db_operations
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def delete_all_records(table):
@@ -19,12 +21,12 @@ def delete_all_records(table):
     print(f"Successfully deleted {deleted_count} records and reset ID counter.")
 
 def get_table_details():
-    table = BgQuiz
-    glossary = db.session.query(table).order_by(table.id).all()
+    lang = 'en'
+    data = db.session.query(BgQuiz).where(BgQuiz.chapter == 1, db.func.json_type(BgQuiz.question, f'$.{lang}').is_(None)).order_by(BgQuiz.id).all()
     db_data = [{
         k: v for k, v in q.__dict__.items() if not k.startswith('_')
-    } for q in glossary]
-    print(len(glossary), db_data[:1])
+    } for q in data]
+    print(len(data), db_data[:1])
 
 def bg_quiz_operations():
     lang = 'ta'
@@ -63,7 +65,8 @@ if __name__ == '__main__':
     # Use the Flask app context instead of create_engine()
     with app.app_context():
         try:
-            bg_quiz_operations()
+            get_table_details()
+            # bg_quiz_operations()
         except Exception as e:
             db.session.rollback()
             print(f"Error occurred, rolling back: {e}")

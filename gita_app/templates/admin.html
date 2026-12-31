@@ -6,48 +6,24 @@
         <!-- Dashboard Switcher Controls -->
         <div class="sub-sticky">
             <div class="d-flex flex-wrap align-items-center gap-2 p-2">
-<!--            <button id="adminTabs" class="fw-bold btn btn-sm btn-warning" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">Menu</button>-->
-
-
-                <div class="dropdown dropend">
-                <!-- Main Dropdown Button (Note: data-bs-auto-close="outside" is crucial) -->
-                <button id="main-select-menu" class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Select</button>
-                <!-- Main Dropdown Content -->
-                <div class="dropdown-menu">
-                  <!-- Nested Button Group inside the Dropdown -->
-                  <div class="btn-group w-100" role="group" aria-label="Nested button group">
-                    <!-- 1. First Menu Button -->
-                    <button id="adminTabs" class="fw-bold btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">Menu</button>
-                    <!-- 2. Second Button with Options (Nested Dropdown) -->
-                    <div class="btn-group" role="group">
-<!--                        <button id="shloka-action-toggle" type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">Action</button>-->
-                      <button id="shloka-action-toggle" type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        Action
-                      </button>
-                        <ul class="dropdown-menu p-2">
-                          <li class="m-1"><button id="add-new-lang-btn" class="btn btn-sm btn-outline-secondary w-100 text-start" type="button" onclick="addNewMeaningLanguage()">➕ Lang</button></li>
-                          <li class="m-1"><button id="delete-lang-btn" class="btn btn-sm btn-danger w-100 text-start" type="button" onclick="deleteMeaningLanguage()">🗑️ Lang</button></li>
-                          <li class="m-1"><button type="submit" formnovalidate form="meaning-language-form" id="save-current-lang-btn" class="btn btn-sm btn-success w-100 text-start">💾 Save</button></li>
-                          <li class="m-1"><button id="commit-lang-btn" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="sendMeaningPayloadToServer()">Commit DB</button></li>
-                          <li class="m-1"><button id="update-acharya" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="updateAcharyaAdmin()">Update Acharya</button></li>
-                        </ul>
-<!--                      <ul class="dropdown-menu">-->
-<!--                        <li><a class="dropdown-item" href="#">Sub-option A</a></li>-->
-<!--                        <li><a class="dropdown-item" href="#">Sub-option B</a></li>-->
-<!--                        <li><a class="dropdown-item" href="#">Sub-option C</a></li>-->
-<!--                      </ul>-->
-                    </div>
-
-                  </div>
+                <button id="adminTabs" class="fw-bold btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#adminToggleMenu">M</button>
+                <div class="btn-group" role="group">
+                    <button id="shloka-action-toggle" type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">ACT</button>
+                    <ul class="dropdown-menu p-2">
+                        <li class="m-1"><button id="add-new-lang-btn" class="btn btn-sm btn-outline-secondary w-100 text-start" type="button" onclick="addNewMeaningLanguage()">➕ Lang</button></li>
+                        <li class="m-1"><button id="delete-lang-btn" class="btn btn-sm btn-danger w-100 text-start" type="button" onclick="deleteMeaningLanguage()">🗑️ Lang</button></li>
+                        <li class="m-1"><button type="submit" formnovalidate form="meaning-language-form" id="save-current-lang-btn" class="btn btn-sm btn-success w-100 text-start">💾 Save</button></li>
+                        <li class="m-1"><button id="commit-lang-btn" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="sendMeaningPayloadToServer()">Commit DB</button></li>
+                        <li class="m-1"><button id="update-acharya" class="btn btn-sm btn-success w-100 text-start" type="button" onclick="updateAcharyaAdmin()">Update Acharya</button></li>
+                    </ul>
                 </div>
-              </div>
 
-              <div class="dropdown">
+                <div class="dropdown">
                 <button type="button" class="btn btn-sm btn-info dropdown-toggle px-2" data-bs-toggle="dropdown">
                   <span id="selected-meaning-language">Loading...</span>
                 </button>
                 <ul id="language-dropdown" class="dropdown-menu"></ul>
-              </div>
+                </div>
 
                 <div class="btn-group btn-group-sm" role="group" aria-label="Text formatting">
                 <button type="button" class="btn btn-outline-secondary fw-bold px-2" onclick="setStyle('bold')">B</button>
@@ -57,36 +33,33 @@
                 <button type="button" class="btn btn-outline-secondary px-2" onclick="setStyle('subscript')">X<sub>2</sub></button>
               </div>
 
-
-
-
-
-            <div class = "d-flex gap-2 rounded shadow-sm border">
-                <button class="btn btn-sm" type="button" id="chapter-prev-btn" onclick="navigateToAdjacentChapter(-1)">⬅️</button>
-                <div class="dropdown">
-                    <button id="ch-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
-                        Chapters
-                    </button>
-                    <ul id="chaptersList" class="dropdown-menu"></ul>
-                </div>
-                <button class="btn btn-sm" type="button" id="chapter-next-btn" onclick="navigateToAdjacentChapter(1)">➡️</button>
-             </div>
-            <div class = "d-flex gap-2 rounded shadow-sm border">
-                    <button class="btn btn-sm" type="button" id="verse-prev-btn" onclick="navigateToAdjacentVerse(-1)">⬅️</button>
+                <div class = "d-flex gap-2 rounded shadow-sm border">
+                    <button class="btn btn-sm" type="button" id="chapter-prev-btn" onclick="navigateToAdjacentChapter(-1)">⬅️</button>
                     <div class="dropdown">
-                        <button id="verse-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
-                            Verses
+                        <button id="ch-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
+                            Chapters
                         </button>
-                        <ul id="verseList" class="dropdown-menu"></ul>
+                        <ul id="chaptersList" class="dropdown-menu"></ul>
                     </div>
-                    <button class="btn btn-sm" type="button" id="verse-next-btn" onclick="navigateToAdjacentVerse(1)">➡️</button>
-                </div>
+                    <button class="btn btn-sm" type="button" id="chapter-next-btn" onclick="navigateToAdjacentChapter(1)">➡️</button>
+                 </div>
+
+                <div class = "d-flex gap-2 rounded shadow-sm border">
+                        <button class="btn btn-sm" type="button" id="verse-prev-btn" onclick="navigateToAdjacentVerse(-1)">⬅️</button>
+                        <div class="dropdown">
+                            <button id="verse-list-button" type="button" class="btn btn-sm btn-warning dropdown-toggle"  data-bs-toggle="dropdown">
+                                Verses
+                            </button>
+                            <ul id="verseList" class="dropdown-menu"></ul>
+                        </div>
+                        <button class="btn btn-sm" type="button" id="verse-next-btn" onclick="navigateToAdjacentVerse(1)">➡️</button>
+                    </div>
             </div>
             <div id="adminToggleMenu" class="collapse rounded shadow-sm">
                 <div class="bg-white d-flex flex-wrap flex-md-nowrap p-2 gap-2" role="tablist">
                       <!-- Links go here -->
                     <button class="fw-bold btn bt-sm active" id="v-tab" data-bs-toggle="pill" data-bs-target="#v-pane" type="button">Shloka</button>
-                    <button class="fw-bold btn bt-sm" id="quiz-tab" data-bs-toggle="pill" data-bs-target="#quiz-pane" type="button" onclick="fetchQuizList()">Quiz</button>
+                    <button class="fw-bold btn bt-sm" id="quiz-tab" data-bs-toggle="pill" data-bs-target="#quiz-pane" type="button" onclick="loadQuizList()">Quiz</button>
                     <button class="fw-bold btn bt-sm" id="glossary-tab" data-bs-toggle="pill" data-bs-target="#glossary-pane" type="button" >Glossary</button>
                     <button class="fw-bold btn bt-sm" id="faq-tab" data-bs-toggle="pill" data-bs-target="#faq-pane" type="button" >FAQ</button>
                     <button class="fw-bold btn bt-sm" id="c-tab" data-bs-toggle="pill" data-bs-target="#c-pane" type="button"  onclick="fetchGlobalComments()">Discussion</button>
@@ -629,7 +602,7 @@
 
         document.addEventListener("click", (event) => {
           const editableDiv = event.target.closest(".acharya-admin-text-div");
-          const isUpdateFlow = event.target.closest("#shloka-action-toggle, #update-acharya, #main-select-menu");
+          const isUpdateFlow = event.target.closest("#shloka-action-toggle, #update-acharya");
           if (editableDiv?.isContentEditable) {
             lastEditedAcharyaDiv = editableDiv;
           } else if (!isUpdateFlow) {
@@ -765,23 +738,30 @@
     }
 
     function refreshAdminVersesList(chapterNum) {
+        //Check Whether Tempoprary Quiz List Containes Edit
+        const allowedStatuses = ['new', 'updated', 'deleted'];
+        const modificationsOnly = quizFiltered.filter(item => allowedStatuses.includes(item.status));
+        if (modificationsOnly.length > 0) {
+            if (confirm("Quiz Section is Edited. Would You Like Commit to DB")) {
+                updateQuizToDB();
+            }
+        }
+
         const listButton = document.getElementById("ch-list-button");
         listButton.innerHTML = `C${chapterNum}`;
 
         const url = `/api/chapterShlokas?chapter=${chapterNum}`;
         fetch(url)
             .then(res => res.json())
-            .then(chapters => {
+            .then(data => {
                 if(!currentMeaningLanguage) {
                     currentMeaningLanguage = 'en';
                 }
                 const listContainer = document.getElementById('verseList');
                 listContainer.innerHTML = '';
                 flattenedVerseList.length = 0
-                // document.getElementById("c-name").textContent = 'CH.' + chapters[0].chapter_number + ' - ' + chapters[0].name;
-                // document.getElementById('chapter-name').innerText = `Ch.${chapters[0].chapter_number}-${chapters[0].name}`
-                document.getElementById('chapter-name').innerText = `Chapter-${chapters[0].chapter_number}`
-                chapters.forEach(v => {
+                document.getElementById('chapter-name').innerText = `Chapter-${data.chapters[0].chapter_number}`
+                data.chapters.forEach(v => {
                     document.getElementById('input_chapter').value = chapterNum;
                     activeVerseChapterNum = parseInt(chapterNum);
                     const li = document.createElement('li');
@@ -798,19 +778,14 @@
                     listContainer.appendChild(li);
                     flattenedVerseList.push({ id: v.id, chapter: v.chapter_number, verse: v.verse_number })
                 });
-                // const lastVid = parseInt(`{{ vid }}`) || null;
-                // const lastChapter = parseInt(`{{ chapter }}`) || null;
-                // const lastVerse = parseInt(`{{ verse }}`) || null;
                 const verseList = document.querySelectorAll('.verse-item')
                 if (activeVerseId && flattenedVerseList.some(item => item.id === activeVerseId)) {
                     const verseButton = verseList[activeVerseNumber-1];
                     verseButton?.classList.add('active');
-                    // verseList[lastVerse-1].click();
                     loadVerseToForm(activeVerseId, activeVerseChapterNum, activeVerseNumber);
                 } else if (flattenedVerseList.length > 0) {
                     const verseButton = verseList[0];
                     verseButton?.classList.add('active');
-                    // verseList[0].click();
                     loadVerseToForm(flattenedVerseList[0].id, flattenedVerseList[0].chapter, flattenedVerseList[0].verse);
                 }
                 const idx = flattenedChapterList.findIndex(item => item.chapter === chapterNum);
@@ -818,6 +793,9 @@
                 document.getElementById('chapter-next-btn').disabled = (idx === flattenedChapterList.length - 1);
                 const faqEl = document.getElementById("select-faq-lang");
                 faqEl.dispatchEvent(new Event('change', { bubbles: false }));
+                quizData = data.quiz
+                quizData.map(q=>{q.status = 'server';})
+                loadQuizList();
             });
     }
 
@@ -1976,7 +1954,7 @@
     }
 
     function changeQuizLanguage(lang) {
-        fetchQuizList()
+        loadQuizList()
     }
 
     function fetchQuizList() {
@@ -2002,20 +1980,43 @@
         }).catch(err => showToast(err.message, "danger"));
     }
 
+    let quizFiltered = [];
     function loadQuizList() {
+        const selectedLang = document.getElementById('select-quiz-lang').value;
+        const aQzL = document.getElementById("quiz-lang").value;
+        const aQzC = parseInt(document.getElementById("quiz-chapter").value);
+        if (aQzL === selectedLang && aQzC === activeVerseChapterNum) {
+            return;
+        }
+        document.getElementById("quiz-lang").value = selectedLang;
+        document.getElementById("quiz-chapter").value = activeVerseChapterNum;
         const container = document.getElementById('quizQuestionsContainer');
         container.innerHTML = '';
         const h5QuizEl = document.getElementById("quiz-h5");
         h5QuizEl.innerHTML = "";
-        if (quizData.length === 0) {
+        const lang = document.getElementById('select-quiz-lang').value;
+        quizFiltered = [];
+        quizData.map(q=>{
+            if (q.question[lang] !== undefined) {
+                const dict = {
+                    id: q.id, status: q.status, question: q.question[lang],
+                    option_a: q.option_a[lang], option_b: q.option_b[lang],
+                    option_c: q.option_c[lang], option_d: q.option_d[lang],
+                    answer: q.answer[lang], correct_answer: q.correct_answer[lang],
+                    chapter: activeVerseChapterNum
+                }
+                quizFiltered.push(dict)
+            }
+        })
+        if (quizFiltered.length === 0) {
             h5QuizEl.innerHTML = "Quiz - No assessments registered for CH" + activeVerseChapterNum;
             return;
         }
-        const noofquiz = quizData.reduce((count, quiz) =>{
+        const noofquiz = quizFiltered.reduce((count, quiz) =>{
             return quiz.status !== 'deleted' ? count+1 : count
         },0);
         h5QuizEl.textContent = "Quiz for CH." + activeVerseChapterNum + ". Total Questions: " + noofquiz;
-        quizData.forEach((q, idx) =>{
+        quizFiltered.forEach((q, idx) =>{
             //It only executes the right side if the left side evaluates to true
             q.status !== 'deleted' && container.appendChild(renderQuiz(q, idx));
         })
@@ -2024,37 +2025,45 @@
     function renderQuiz(q,idx) {
         const qBlock = document.createElement('div');
         qBlock.className = 'mb-4 p-2 border-bottom border-light';
-        const CHARS_PER_ROW = Math.round(window.innerWidth/10);
-        const quesCount = Math.max(1, Math.ceil(q.question.length / CHARS_PER_ROW));
+        chrPerEl = Math.round(window.innerWidth*0.65/10);
+        const quesCount = Math.max(1, Math.ceil(q.question.length / chrPerEl));
+        const ansCount = Math.max(1, Math.ceil(q.answer.length / chrPerEl));
+        const optaCount = Math.max(1, Math.ceil(q.option_a.length / chrPerEl));
+        const optbCount = Math.max(1, Math.ceil(q.option_b.length / chrPerEl));
+        const optcCount = Math.max(1, Math.ceil(q.option_c.length / chrPerEl));
+        const optdCount = Math.max(1, Math.ceil(q.option_d.length / chrPerEl));
         const answer = q.answer || 'Explanation';
-        const ansCount = Math.max(1, Math.ceil(answer.length / CHARS_PER_ROW));
         qBlock.innerHTML = `
             <div class="input-group mb-1">
-                <span class="input-group-text text-bg-info">Q-${idx + 1}</span>
+                <span class="input-group-text text-bg-info">Q${idx + 1}</span>
                 <textarea style="font-size: 0.9rem;" rows="${quesCount}" class="form-control question">${q.question}</textarea>
             </div>
             <div class="input-group mb-1">
                 <span class="input-group-text text-bg-danger">A: </span>
-                <input style="font-size: 0.9rem;" type="text" class="form-control opt-a" value="${q.option_a}">
+                <textarea style="font-size: 0.9rem;" rows="${optaCount}" class="form-control opt-a">${q.option_a}</textarea>
+<!--                <input style="font-size: 0.9rem;" type="text" class="form-control opt-a" value="${q.option_a}">-->
             </div>
             <div class="input-group mb-1">
                 <span class="input-group-text text-bg-danger">B: </span>
-                <input style="font-size: 0.9rem;" type="text" class="form-control opt-b" value="${q.option_b}">
+                <textarea style="font-size: 0.9rem;" rows="${optbCount}" class="form-control opt-b">${q.option_b}</textarea>
+<!--                <input style="font-size: 0.9rem;" type="text" class="form-control opt-b" value="${q.option_b}">-->
             </div>
             <div class="input-group mb-1">
                 <span class="input-group-text text-bg-danger">C: </span>
-                <input style="font-size: 0.9rem;" type="text" class="form-control opt-c" value="${q.option_c}">
+                <textarea style="font-size: 0.9rem;" rows="${optcCount}" class="form-control opt-c">${q.option_c}</textarea>
+<!--                <input style="font-size: 0.9rem;" type="text" class="form-control opt-c" value="${q.option_c}">-->
             </div>
             <div class="input-group mb-1">
                 <span class="input-group-text text-bg-danger">D: </span>
-                <input style="font-size: 0.9rem;" type="text" class="form-control opt-d" value="${q.option_d}">
+                <textarea style="font-size: 0.9rem;" rows="${optdCount}" class="form-control opt-d">${q.option_d}</textarea>
+<!--                <input style="font-size: 0.9rem;" type="text" class="form-control opt-d" value="${q.option_d}">-->
             </div>
             <div class="input-group mb-1">
-                <span class="input-group-text text-bg-danger">Explanation: </span>
+                <span class="input-group-text text-bg-danger">Expl: </span>
                 <textarea style="font-size: 0.9rem;" rows="${ansCount || 1}" class="form-control explanation">${q.answer || answer}</textarea>
             </div>
             <div class="input-group mb-1">
-                <span class="input-group-text text-bg-success">Answer: </span>
+                <span class="input-group-text text-bg-success">Ans: </span>
                 <input type="text" class="form-control text-bg-info answer" value="${q.correct_answer}">
                 <span class="input-group-text">${q.status}</span>
                 <span class="input-group-text">Id-${q.id}</span>
@@ -2068,16 +2077,15 @@
 
     function addNewQuiz() {
         const tempID = Math.floor(100000 + Math.random() * 900000);
-        const newQuiz = {status:'new', id:tempID, question:'', option_a:'', option_b:'', option_c:'', option_d:'',
-            correct_answer:'', answer:'Explanation', chapter:activeVerseChapterNum};
+        const newQuiz = {status:'new', id:tempID, question:'', option_a:'', option_b:'', option_c:'', option_d:'', correct_answer:'', answer:'Explanation', chapter:activeVerseChapterNum};
         const container = document.getElementById('quizQuestionsContainer');
         if (container.children[0]) {
-            container.children[0].before(renderQuiz(newQuiz,quizData.length));
+            container.children[0].before(renderQuiz(newQuiz,quizFiltered.length));
         } else {
-            container.appendChild(renderQuiz(newQuiz,quizData.length))
+            container.appendChild(renderQuiz(newQuiz,quizFiltered.length))
         }
-        quizData.push(newQuiz);
-        const noofquiz = quizData.reduce((count, quiz) =>{
+        quizFiltered.push(newQuiz);
+        const noofquiz = quizFiltered.reduce((count, quiz) =>{
             return quiz.status !== 'deleted' ? count+1 : count
         },0);
         const h5QuizEl = document.getElementById("quiz-h5");
@@ -2120,20 +2128,20 @@
             answer:divEl.querySelector ('.explanation').value.trim(),
             correct_answer:divEl.querySelector ('.answer').value.trim()
         };
-        const index = quizData.findIndex(item => item.id === quizId);
+        const index = quizFiltered.findIndex(item => item.id === quizId);
         if (status === 'new') {
-            Object.keys(quizData[index]).forEach(key =>{
-                quizData[index][key] = quiz[key];
+            Object.keys(quizFiltered[index]).forEach(key =>{
+                quizFiltered[index][key] = quiz[key];
             })
             showToast("Added New Quiz", "success");
         } else {
-            const isEqual = deepObjEqual(quiz, quizData[index])
+            const isEqual = deepObjEqual(quiz, quizFiltered[index])
             if (isEqual) { showToast("No Changes Found", "warning"); return; }
-            Object.keys(quizData[index]).forEach(key=>{
-                if (key === 'status') {quizData[index][key] = 'updated'; }
-                else {quizData[index][key] = quiz[key];}
+            Object.keys(quizFiltered[index]).forEach(key=>{
+                if (key === 'status') {quizFiltered[index][key] = 'updated'; }
+                else {quizFiltered[index][key] = quiz[key];}
             })
-            divEl.replaceWith(renderQuiz(quizData[index],index));
+            divEl.replaceWith(renderQuiz(quizFiltered[index],index));
             showToast("Updated the Quiz", "success");
         }
     }
@@ -2144,11 +2152,11 @@
         const body = `Delete the Quiz <b>Id: ${quizId} (${question})</b> from Database? This Action Cannot be Undone.`
         const confirmed = await confirmDelete({body:body, triggerEl:trigger});
         if(!confirmed) return;
-        const index = quizData.findIndex(item => item.id === quizId);
-        (status === 'new') ? quizData.splice(index, 1) : quizData[index].status = 'deleted';
+        const index = quizFiltered.findIndex(item => item.id === quizId);
+        (status === 'new') ? quizFiltered.splice(index, 1) : quizFiltered[index].status = 'deleted';
         const divEl = document.querySelector(`div[data-question-id="${quizId}"]`);
         divEl.remove();
-        const noofquiz = quizData.reduce((count, quiz) =>{
+        const noofquiz = quizFiltered.reduce((count, quiz) =>{
             return quiz.status !== 'deleted' ? count+1 : count
         },0);
         const h5QuizEl = document.getElementById("quiz-h5");
@@ -2158,13 +2166,12 @@
 
     function updateQuizToDB() {
         const allowedStatuses = ['new', 'updated', 'deleted'];
-        const modificationsOnly = quizData.filter(item => allowedStatuses.includes(item.status));
+        const modificationsOnly = quizFiltered.filter(item => allowedStatuses.includes(item.status));
         const selectedLang = document.getElementById('select-quiz-lang').value
         if (modificationsOnly.length === 0) {
             showToast("No Updates to Commit", "warning");
             return;
         }
-
         // combine .every() with Object.values() to achieve early-exit behavior with much less code:
         const isValid = modificationsOnly.every(dict =>
             Object.values(dict).every(val => val !== null && val !== undefined && val !== "")
@@ -2173,7 +2180,6 @@
             showToast('Update the Contents Before Committing', "danger");
             return;
         }
-
         // const payload = {questions: modificationsOnly, lang: currentMeaningLanguage, chapter: activeVerseChapterNum};
         const payload = {questions: modificationsOnly, lang: selectedLang, chapter: activeVerseChapterNum};
         fetch('/admin/quiz/update', {
@@ -2181,14 +2187,16 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         }).then(res => {
-            if (!res.ok) throw new Error("Server communication fault.");
+            if (!res.ok) {throw new Error("Server communication fault.");}
             return res.json();
         }).then(data => {
             if (data.success) {
                 document.getElementById("quiz-lang").value = "";
                 document.getElementById("quiz-chapter").value = "";
                 showToast("Database mapping operational!", "success");
-                fetchQuizList();
+                quizData = data.quiz;
+                quizData.map(q=>{q.status = 'server';})
+                loadQuizList();
             }
         }).catch(err => showToast(err.message, "danger"));
     }
@@ -2774,7 +2782,6 @@
         console.log(lines);
         return lines;
     }
-
 
 </script>
 {% endblock %}
