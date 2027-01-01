@@ -203,3 +203,7 @@ audio {
 #globalGlossaryDiv.collapsing {
     transition: none !important;
 }
+
+#quiz-pane div.card {
+    --bs-card-spacer-x:0.1 rem;
+}

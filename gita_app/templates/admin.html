@@ -2025,13 +2025,14 @@
     function renderQuiz(q,idx) {
         const qBlock = document.createElement('div');
         qBlock.className = 'mb-4 p-2 border-bottom border-light';
-        chrPerEl = Math.round(window.innerWidth*0.65/10);
+        chrPerEl = Math.round(document.querySelector('#quiz-pane .card-header').clientWidth/10);
         const quesCount = Math.max(1, Math.ceil(q.question.length / chrPerEl));
         const ansCount = Math.max(1, Math.ceil(q.answer.length / chrPerEl));
         const optaCount = Math.max(1, Math.ceil(q.option_a.length / chrPerEl));
         const optbCount = Math.max(1, Math.ceil(q.option_b.length / chrPerEl));
         const optcCount = Math.max(1, Math.ceil(q.option_c.length / chrPerEl));
         const optdCount = Math.max(1, Math.ceil(q.option_d.length / chrPerEl));
+        console.log(chrPerEl, q.answer.length )
         const answer = q.answer || 'Explanation';
         qBlock.innerHTML = `
             <div class="input-group mb-1">
@@ -2060,11 +2061,11 @@
             </div>
             <div class="input-group mb-1">
                 <span class="input-group-text text-bg-danger">Expl: </span>
-                <textarea style="font-size: 0.9rem;" rows="${ansCount || 1}" class="form-control explanation">${q.answer || answer}</textarea>
+                <textarea style="font-size: 0.9rem;" rows="${ansCount}" class="form-control explanation">${q.answer || answer}</textarea>
             </div>
             <div class="input-group mb-1">
                 <span class="input-group-text text-bg-success">Ans: </span>
-                <input type="text" class="form-control text-bg-info answer" value="${q.correct_answer}">
+                <input type="text" class="form-control text-bg-info answer" style="min-width: 50px" value="${q.correct_answer}">
                 <span class="input-group-text">${q.status}</span>
                 <span class="input-group-text">Id-${q.id}</span>
                 <span style="cursor: pointer;" class="input-group-text bg-success p-2" onclick="updateQuiz(${q.id}, '${q.status}')">Update</span>

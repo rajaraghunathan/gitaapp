@@ -29,44 +29,64 @@ def get_table_details():
     print(len(data), db_data[:1])
 
 def bg_quiz_operations():
-    lang = 'ta'
-    count = 0
-    input_file = os.path.join(BASE_DIR, 'static', 'json_files', f'quiz_ta_db.json')
+    lang = 'en'
+    input_file = os.path.join(BASE_DIR, 'static', 'json_files', f'quiz_en_db.json')
     with open(input_file, "r", encoding="utf-8") as f:
         questions = json.load(f)
-    for q in questions:
-        chapter = q['chapter']
-        quiz_db = db.session.query(BgQuiz).filter(BgQuiz.chapter == chapter).all()
-        qs_db = [qu.question[lang] for qu in quiz_db]
-        question = q['question']
-        if question in qs_db:
-            print(f"Skipping Ch:{chapter} Id:{q['id']}  - {question}")
-            continue
-        quiz = BgQuiz(
-            chapter=q['chapter'],
-            difficulty='easy',
-            question={lang: q['question']},
-            option_a={lang: q['option_a']},
-            option_b={lang: q['option_b']},
-            option_c={lang: q['option_c']},
-            option_d={lang: q['option_d']},
-            correct_answer={lang: q['correct_answer']},  # Ensure this is 'a', 'b', 'c', or 'd'
-            answer={lang: q['answer']}
-        )
-        db.session.add(quiz)
-        count += 1
-    if count > 0:
-        db.session.commit()
-        print(f"Commited {count} questions to DB successfully.")
-    else:
-        print('No Commits to DB')
+
+    for ch in range(1,19):
+        json_list = [q for q in questions if q['chapter'] == ch]
+        quiz_db = db.session.query(BgQuiz).filter(BgQuiz.chapter == ch).order_by(BgQuiz.id).all()
+        count = 0
+        for idx, q in enumerate(json_list):
+            quiz_db[idx].question[lang] = q['question']
+            quiz_db[idx].option_a[lang] = q['option_a']
+            quiz_db[idx].option_b[lang] = q['option_b']
+            quiz_db[idx].option_c[lang] = q['option_c']
+            quiz_db[idx].option_d[lang] = q['option_d']
+            quiz_db[idx].correct_answer[lang] = q['correct_answer']  # Ensure this is 'a', 'b', 'c', or 'd'
+            quiz_db[idx].answer[lang] = q['answer']
+            count += 1
+        if count > 0:
+            db.session.commit()
+            print(f"Commited {count} questions of Chapter-{ch} to DB successfully.")
+        else:
+            print(f'No Commits to DB for Chapter-{ch}')
+
+
+    # for q in questions:
+    #     chapter = q['chapter']
+    #     quiz_db = db.session.query(BgQuiz).filter(BgQuiz.chapter == chapter).all()
+    #     qs_db = [qu.question[lang] for qu in quiz_db]
+    #     question = q['question']
+    #     if question in qs_db:
+    #         print(f"Skipping Ch:{chapter} Id:{q['id']}  - {question}")
+    #         continue
+    #     quiz = BgQuiz(
+    #         chapter=q['chapter'],
+    #         difficulty='easy',
+    #         question={lang: q['question']},
+    #         option_a={lang: q['option_a']},
+    #         option_b={lang: q['option_b']},
+    #         option_c={lang: q['option_c']},
+    #         option_d={lang: q['option_d']},
+    #         correct_answer={lang: q['correct_answer']},  # Ensure this is 'a', 'b', 'c', or 'd'
+    #         answer={lang: q['answer']}
+    #     )
+    #     db.session.add(quiz)
+    #     count += 1
+    # if count > 0:
+    #     db.session.commit()
+    #     print(f"Commited {count} questions to DB successfully.")
+    # else:
+    #     print('No Commits to DB')
 
 if __name__ == '__main__':
     # Use the Flask app context instead of create_engine()
     with app.app_context():
         try:
-            get_table_details()
-            # bg_quiz_operations()
+            # get_table_details()
+            bg_quiz_operations()
         except Exception as e:
             db.session.rollback()
             print(f"Error occurred, rolling back: {e}")

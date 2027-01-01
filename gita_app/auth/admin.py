@@ -331,6 +331,8 @@ def admin_quiz_update():
                         val = getattr(quiz, col)
                         if isinstance(val, dict):
                             val.pop(lang)
+                    if not quiz.question:
+                        db.session.delete(quiz)
         db.session.commit()
         quiz_list = admin_quiz_get(chapter).get_json()
         return jsonify({'success': True, 'message': 'DB Updated Successfully', 'quiz': quiz_list}), 200
